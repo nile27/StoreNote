@@ -1,0 +1,36 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const isCI = !!process.env.CI;
+
+export default defineConfig({
+  testDir: './e2e',
+  retries: isCI ? 1 : 0,
+  reporter: isCI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  use: {
+    baseURL: 'http://localhost:5173',
+    viewport: { width: 1280, height: 800 },
+  },
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } }],
+  webServer: [
+    {
+      // api: nest start 가 빌드 후 기동
+      command: 'pnpm --filter api start',
+      url: 'http://localhost:3000/api/health',
+      timeout: 120000,
+      reuseExistingServer: !isCI,
+      env: {
+        ...(process.env as Record<string, string>),
+        GOOGLE_CLIENT_ID: 'test-client-id',
+        GOOGLE_CLIENT_SECRET: 'test-client-secret',
+        GOOGLE_REDIRECT_URI: 'http://localhost:3000/api/auth/google/callback',
+        WEB_ORIGIN: 'http://localhost:5173',
+        PORT: '3000',
+      },
+    },
+    {
+      command: 'pnpm --filter web dev',
+      url: 'http://localhost:5173',
+      reuseExistingServer: !isCI,
+    },
+  ],
+});
