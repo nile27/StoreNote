@@ -74,7 +74,7 @@ api (테스트로 확인, Google 호출은 mock)
    - 만료된 세션 → 401
 8. `POST /api/auth/logout` → 해당 Session 삭제, `sid` 쿠키 삭제, 이후 `/api/me` 401
 
-web (관리자가 브라우저로 직접 확인, web 테스트 도구는 아직 없음)
+web (Playwright 브라우저 e2e `apps/web/e2e/` 로 확인, 2026-12-12 추가)
 
 9. `/login` (AUTH-02): 제목 "로그인", 안내 "비밀번호 없이, 쓰던 계정으로 들어와요.", 버튼 "Google로 계속하기" → `/api/auth/google` 이동, 약관 문구 "계속하면 이용약관과 개인정보처리방침에 동의하게 돼요." (링크 없음). 카카오 버튼은 2-2 에서 추가
 10. `/login?error=1` (AUTH-04): 위 화면 + 오류 알림 "로그인하지 못했어요" / "로그인을 취소했거나 연결이 끊겼어요. 아래 버튼으로 다시 시도해 주세요."
@@ -82,8 +82,21 @@ web (관리자가 브라우저로 직접 확인, web 테스트 도구는 아직 
 12. 상단 메뉴의 "로그아웃" → `POST /api/auth/logout` 후 `/logout` 이동
 13. `/logout` (AUTH-03): 제목 "로그아웃했어요", 안내 "저장한 기록은 그대로 남아 있어요.", "다시 로그인" → `/login`, "첫 화면으로" → `/` (랜딩은 2-4, 그 전까지 `/` 는 `/login` 으로 이동)
 
+### web 브라우저 e2e 방식 (Playwright)
+- `apps/web/playwright.config.ts` 의 `webServer` 로 api(`pnpm --filter api start`, :3000)와 web(`pnpm --filter web dev`, :5173)을 띄움. api 에는 테스트 값 `GOOGLE_CLIENT_ID=test-client-id`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI=http://localhost:3000/api/auth/google/callback`, `WEB_ORIGIN=http://localhost:5173` 를 env 로 전달. DB 는 로컬 docker / CI 서비스
+- 로그인 안 한 흐름(9, 10, 11, 13, Google 이동)은 실제 api 사용
+  - 9: Google 버튼 클릭 → 요청이 `accounts.google.com/o/oauth2/v2/auth?…client_id=test-client-id` 로 향하는지 확인 (`page.route` 로 Google 주소 요청을 가로채 실제 Google 접속은 막음)
+  - 11: 쿠키 없이 `/stores` → `/login`
+- 로그인한 흐름(12)은 web 이 DB 에 접근할 수 없어 `page.route` 로 `/api/me` 200 응답만 대신함. `/api/auth/logout` 은 실제 api 호출
+- 실제 Google 계정 로그인은 자동화하지 않음 (사람이 확인)
+- 화면 캡처: `/login`, `/login?error=1`, `/logout` 를 `test-results/` 에 저장 (비교용, 자동 비교 아님)
+
+### api 환경변수 읽기 (implementer)
+- 현재 api 는 `.env` 를 읽는 코드가 없어 `GOOGLE_*` 가 비어 실제 로그인 불가 (Prisma 는 자체적으로 `DATABASE_URL` 만 읽음)
+- `main.ts` 에서 `apps/api/.env` 가 있으면 Node 내장 `process.loadEnvFile` 로 읽기. 의존성 추가 없음. 이미 있는 환경변수는 덮어쓰지 않음 (CI·Playwright 값 유지)
+
 ## 실행할 명령
-- red/green 확인: `pnpm --filter api test`, `pnpm --filter api test:e2e`
+- red/green 확인: `pnpm --filter api test`, `pnpm --filter api test:e2e`, `pnpm --filter web test:e2e`
 - 회귀 확인: `pnpm lint && pnpm build && pnpm test`
 
 ## 금지 사항

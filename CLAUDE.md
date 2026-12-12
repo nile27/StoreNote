@@ -48,6 +48,7 @@ pnpm --filter api prisma migrate dev      # 테이블
 pnpm --filter api dev                     # :3000
 pnpm --filter web dev                     # :5173, /api 는 :3000 으로 프록시
 pnpm -r test
+pnpm --filter web test:e2e               # Playwright (api·web 자동 실행, DB 필요)
 ```
 
 ## 반드시 지킬 규칙
