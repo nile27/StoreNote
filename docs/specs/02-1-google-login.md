@@ -85,15 +85,15 @@ web (Playwright 브라우저 e2e `apps/web/e2e/` 로 확인, 2026-12-12 추가)
 ### web 브라우저 e2e 방식 (Playwright)
 - `apps/web/playwright.config.ts` 의 `webServer` 로 api(`pnpm --filter api start`, :3000)와 web(`pnpm --filter web dev`, :5173)을 띄움. api 에는 테스트 값 `GOOGLE_CLIENT_ID=test-client-id`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI=http://localhost:3000/api/auth/google/callback`, `WEB_ORIGIN=http://localhost:5173` 를 env 로 전달. DB 는 로컬 docker / CI 서비스
 - 로그인 안 한 흐름(9, 10, 11, 13, Google 이동)은 실제 api 사용
-  - 9: Google 버튼 클릭 → 요청이 `accounts.google.com/o/oauth2/v2/auth?…client_id=test-client-id` 로 향하는지 확인 (`page.route` 로 Google 주소 요청을 가로채 실제 Google 접속은 막음)
+  - 9: Google 버튼 클릭 → `**/api/auth/google` 를 `page.route` 로 잡아 `route.fetch({ maxRedirects: 0 })` 로 실제 api 의 302 Location 을 읽고 `accounts.google.com/o/oauth2/v2/auth?…client_id=test-client-id` 인지 확인. 브라우저에는 빈 응답을 돌려줘 실제 Google 접속은 막음 (서버 302 로 이동하는 요청은 Chromium 에서 `page.route` 에 걸리지 않음)
   - 11: 쿠키 없이 `/stores` → `/login`
 - 로그인한 흐름(12)은 web 이 DB 에 접근할 수 없어 `page.route` 로 `/api/me` 200 응답만 대신함. `/api/auth/logout` 은 실제 api 호출
 - 실제 Google 계정 로그인은 자동화하지 않음 (사람이 확인)
 - 화면 캡처: `/login`, `/login?error=1`, `/logout` 를 `test-results/` 에 저장 (비교용, 자동 비교 아님)
 
-### api 환경변수 읽기 (implementer)
-- 현재 api 는 `.env` 를 읽는 코드가 없어 `GOOGLE_*` 가 비어 실제 로그인 불가 (Prisma 는 자체적으로 `DATABASE_URL` 만 읽음)
-- `main.ts` 에서 `apps/api/.env` 가 있으면 Node 내장 `process.loadEnvFile` 로 읽기. 의존성 추가 없음. 이미 있는 환경변수는 덮어쓰지 않음 (CI·Playwright 값 유지)
+### api 환경변수 읽기
+- api 코드에는 `.env` 를 읽는 부분이 없음. 대신 Prisma 6 Client 가 생성될 때 `apps/api/.env` 의 값을 `process.env` 에 채움 (확인함: PrismaClient 생성 전 `GOOGLE_CLIENT_ID` 없음 → 생성 후 있음). 그래서 실제 로그인은 동작
+- Prisma 의 부수 효과에 기대는 상태. Prisma 7 은 `.env` 자동 로드 없음 (추정)
 
 ## 실행할 명령
 - red/green 확인: `pnpm --filter api test`, `pnpm --filter api test:e2e`, `pnpm --filter web test:e2e`

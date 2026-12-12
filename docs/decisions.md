@@ -15,4 +15,3 @@
 | 2026-12-12 | 2-1 | 디자인 토큰은 `docs/screens` 이미지 픽셀 측정값으로 설정. 글자 크기·둥글기는 추정 | 원본 캔버스 접근 불가, 문서에 토큰 값 없음 | 낮음 (`index.css` 한 곳) |
 | 2026-12-12 | 2-1 | Playwright 도입, web e2e 는 `apps/web/e2e/`, CI 에 Chromium 설치·실행 단계 추가 | 사용자 승인 | 중간 |
 | 2026-12-12 | 2-1 | web e2e 의 로그인 상태는 `page.route` 로 `/api/me` 만 대신 | web 에서 DB 접근 불가, 테스트 전용 로그인 API 는 운영 위험 | 낮음 |
-| 2026-12-12 | 2-1 | api 는 `process.loadEnvFile` 로 `apps/api/.env` 읽기 (dotenv 미사용) | Node 24 내장, 의존성 추가 없음 | 낮음 |
