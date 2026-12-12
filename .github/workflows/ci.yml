@@ -16,6 +16,28 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # e2e 용 DB. 로컬 docker-compose 와 같은 PostgreSQL 16
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_USER: gagenote
+          POSTGRES_DB: gagenote
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gagenote"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    # 테스트 전용 값. 실제 OAuth 키 아님 (Google 호출은 테스트에서 mock)
+    env:
+      DATABASE_URL: postgresql://gagenote@localhost:5432/gagenote
+      WEB_ORIGIN: http://localhost:5173
+      GOOGLE_CLIENT_ID: test-client-id
+      GOOGLE_CLIENT_SECRET: test-client-secret
+      GOOGLE_REDIRECT_URI: http://localhost:3000/api/auth/google/callback
     steps:
       - uses: actions/checkout@v4
 
@@ -31,6 +53,9 @@ jobs:
       - name: 의존성 설치
         run: pnpm install --frozen-lockfile
 
+      - name: Prisma 클라이언트 생성
+        run: pnpm --filter api exec prisma generate
+
       - name: 린트
         run: pnpm lint
 
@@ -39,6 +64,9 @@ jobs:
 
       - name: 단위 테스트
         run: pnpm --filter api test
+
+      - name: DB 마이그레이션
+        run: pnpm --filter api exec prisma migrate deploy
 
       - name: e2e 테스트
         run: pnpm --filter api test:e2e
