@@ -52,7 +52,10 @@ fix(finance): 고정비 매주 반복 시 월 합계 계산 수정
 ## 2. 브랜치와 PR
 
 - **브랜치:** `<type>/<짧은-설명>` 케밥 케이스, 영어. 예: `feat/inventory-inline-add`, `fix/fixed-cost-weekly-sum`
-- main 직접 커밋 금지. PR 은 main 대상, 다른 PR 위에 쌓지 않음, 머지는 사람이 직접
+- **흐름:** 기능 브랜치 → `dev` → `main`
+  - 기능 브랜치는 `dev` 에서 분기, PR 은 `dev` 대상. 다른 PR 위에 쌓지 않음
+  - `dev` → `main` PR 은 로드맵 단계(1~7)가 끝날 때 한 번. 제목 `release: <단계 이름>` (예: `release: 2. 로그인·매장`), 본문에 포함된 작업 번호·PR 목록
+  - main·dev 직접 커밋·push 금지, 머지는 사람이 직접
 - **PR 제목:** 커밋 요약과 같은 형식. 예: `feat(inventory): 재고 줄 안에서 품목 추가`
 - **PR 본문:**
 
