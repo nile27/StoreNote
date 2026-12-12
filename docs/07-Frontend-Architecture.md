@@ -1,6 +1,6 @@
 # 가게노트 프론트엔드 아키텍처 (Frontend Architecture)
 
-- 위치: `apps/web` (React 19, Vite 8, TypeScript)
+- 위치: `apps/web` (React 19, Vite 8, TypeScript, React Router, Tailwind CSS 4, TanStack Query, zustand)
 - 화면 기준: [04-Screen-Design.md](04-Screen-Design.md), 캡처 [screens/](screens/)
 
 ## 0. 원칙
@@ -23,7 +23,7 @@ apps/web/src/
 └─ lib/          포맷·날짜 등 순수 함수
 ```
 
-## 2. 라우팅 (2-1 작업에서 추가 예정)
+## 2. 라우팅 (React Router)
 
 | 경로 | 화면 |
 |---|---|
@@ -43,7 +43,33 @@ apps/web/src/
 
 - 모든 호출은 `api/client.ts` 의 `request()` 경유. 쿠키 포함(`credentials: 'include'`)
 - 오류는 `{ code, message }` 로 throw. 409 는 "다른 곳에서 바뀜" 안내 후 최신 값 다시 불러오기
-- 서버 상태 관리 라이브러리(TanStack Query 등)는 미정. 필요해지는 작업에서 승인 후 도입
+- `request()` 는 `api/<feature>.api.ts` 의 함수에서만 호출. 화면은 api 함수를 직접 부르지 않고 TanStack Query 훅 경유
+  - 조회: `useQuery`, 쿼리 키는 `['me']`, `['stores']`, `['stores', storeId, 'items']` 처럼 경로 순서
+  - 저장·삭제: `useMutation`, 성공 시 관련 쿼리 `invalidateQueries`
+  - 409 는 해당 쿼리 다시 불러오기
+
+## 3-1. 상태 두는 곳
+
+| 종류 | 두는 곳 | 예 |
+|---|---|---|
+| 서버 값 | TanStack Query 캐시 | 로그인 사장님(`/api/me`), 매장 목록, 품목 |
+| 여러 화면이 함께 쓰는 화면 상태 | zustand (`hooks/use<Name>Store.ts`) | 열려 있는 모달, 선택한 직원 하이라이트 |
+| 한 화면 안 상태 | `useState` | 수정 중인 줄 `editingRowId`, 입력 값 |
+
+- 서버 값을 zustand 에 복사하지 않음
+
+## 3-2. 입력 검사
+
+- 검사 함수는 `packages/shared/src/validation`, 요청·응답 타입은 `packages/shared/src/types`
+- 반환: `{ ok: true, value }` 또는 `{ ok: false, errors }`
+- 화면: 같은 함수 결과로 저장 버튼 잠금·안내 문구 표시
+- 서버: controller 에서 같은 함수 호출, 실패 시 400 `{ code: "VALIDATION_FAILED", message }`
+- 검사 함수마다 단위 테스트 필수
+
+## 3-3. 스타일
+
+- Tailwind CSS 4. 토큰은 `src/index.css` 의 `@theme` (색 `bg-page`, `text-ink`, `bg-primary` 등, 글자 `text-title`·`text-body`·`text-caption`, 둥글기 `rounded-card`·`rounded-button`)
+- 토큰 값은 `docs/screens` 이미지 측정값. 새 색이 필요하면 `@theme` 에 이름 붙여 추가, 화면 코드에 색 값 직접 쓰기 금지
 
 ## 4. 공통 패턴: 줄 안 수정 (REQ-CMN-01-01)
 

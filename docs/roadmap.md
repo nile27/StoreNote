@@ -9,11 +9,11 @@
 ## 1. 뼈대
 
 - [x] 1-1 모노레포, NestJS·Vite, Prisma 초기 스키마, CI, 에이전트 설정
-- [~] 1-2 문서 체계(docs 00~11), 로드맵, /next·/spec·/feature 명령 — `chore/docs-and-commands`
+- [x] 1-2 문서 체계(docs 00~11), 로드맵, /next·/spec·/feature 명령 — PR #1
 
 ## 2. 로그인·매장
 
-- [ ] 2-1 구글 로그인, 세션, /api/me, 로그아웃, 공통 오류 필터, 웹 라우터 — REQ-ACC-01-01, 03, 04 / AUTH-02, 03, 04 — `specs/02-1-google-login.md`
+- [~] 2-1 구글 로그인, 세션, /api/me, 로그아웃, 공통 오류 필터, 웹 라우터 — REQ-ACC-01-01, 03, 04 / AUTH-02, 03, 04 — `specs/02-1-google-login.md` — `feat/google-login`
 - [ ] 2-2 카카오 로그인 — REQ-ACC-01-02 / AUTH-02
 - [ ] 2-3 매장 목록·추가·이름 바꾸기·삭제, 매장 소유 가드, 매장 바꾸기 — REQ-STO-01-01~06 / STO-01~03, MOD-STO-01~03, CMP-01
 - [ ] 2-4 랜딩 — REQ-ACC-01-05 / AUTH-01

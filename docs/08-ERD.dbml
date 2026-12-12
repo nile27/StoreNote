@@ -27,6 +27,13 @@ Table Owner {
   createdAt timestamp [not null, default: `now()`]
 }
 
+Table Session {
+  id varchar [pk, note: '32바이트 난수 hex, 쿠키 sid']
+  ownerId varchar [not null]
+  expiresAt timestamp [not null]
+  createdAt timestamp [not null, default: `now()`]
+}
+
 Table Store {
   id varchar [pk, default: `uuid()`]
   ownerId varchar [not null]
@@ -136,6 +143,7 @@ Table ScheduleDone {
   doneAt timestamp [not null, default: `now()`]
 }
 
+Ref: Session.ownerId > Owner.id
 Ref: Store.ownerId > Owner.id
 Ref: Staff.storeId > Store.id
 Ref: Shift.staffId > Staff.id

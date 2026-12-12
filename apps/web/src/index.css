@@ -1,2 +1,65 @@
-* { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, sans-serif; }
+@import "tailwindcss";
+
+/*
+ * 디자인 토큰. docs/screens 화면 이미지(1280px 기준) 측정값
+ * - 색: 이미지 픽셀 값 그대로
+ * - 글자 크기·둥글기: 글자 높이·모서리 측정으로 추정 (추정)
+ * - 간격: Tailwind 기본 4px 단위 사용 (예: 카드 안쪽 32px = p-8, 버튼 사이 16px = gap-4)
+ */
+@theme {
+  --font-sans: "Pretendard", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+
+  /* 배경·면 */
+  --color-page: #f2f4f6;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f9fafb;
+
+  /* 선 */
+  --color-line: #e5e8eb;
+  --color-line-strong: #d1d6db;
+
+  /* 글자 */
+  --color-ink: #191f28;
+  --color-ink-secondary: #4e5968;
+  --color-ink-tertiary: #6b7684;
+  --color-ink-muted: #8b95a1;
+
+  /* 강조 (버튼, 선택) */
+  --color-primary: #1b64da;
+  --color-primary-soft: #e8f3ff;
+
+  /* 상태 */
+  --color-danger: #d92d20;
+  --color-danger-strong: #b42318;
+  --color-danger-soft: #fee4e2;
+  --color-warning-ink: #92400e;
+  --color-warning-soft: #fef3c7;
+  --color-success-soft: #e6f7f1;
+
+  /* 카카오 버튼 (카카오 가이드 색) */
+  --color-kakao: #fee500;
+  --color-kakao-ink: #191919;
+
+  /* 글자 크기 (추정) */
+  --text-caption: 13px;
+  --text-caption--line-height: 20px;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-brand: 20px;
+  --text-brand--line-height: 28px;
+  --text-title: 24px;
+  --text-title--line-height: 32px;
+
+  /* 둥글기 (추정) */
+  --radius-button: 10px;
+  --radius-card: 16px;
+
+  /* 높이: 상단 메뉴 64px, 큰 버튼 52px, 기본 버튼 44px */
+  --spacing-topnav: 64px;
+  --spacing-button-lg: 52px;
+  --spacing-button: 44px;
+}
+
+body {
+  @apply bg-page font-sans text-body text-ink;
+}
