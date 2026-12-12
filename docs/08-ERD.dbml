@@ -1,0 +1,149 @@
+// 가게노트 ERD (apps/api/prisma/schema.prisma 에서 생성). https://dbdiagram.io 에 붙여넣기
+
+Enum AuthProvider {
+  GOOGLE
+  KAKAO
+}
+
+Enum CostCycle {
+  MONTHLY
+  WEEKLY
+  DAILY
+}
+
+Enum RepeatRule {
+  ONCE
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+Table Owner {
+  id varchar [pk, default: `uuid()`]
+  provider AuthProvider [not null]
+  providerUserId varchar [not null]
+  email varchar
+  name varchar
+  createdAt timestamp [not null, default: `now()`]
+}
+
+Table Store {
+  id varchar [pk, default: `uuid()`]
+  ownerId varchar [not null]
+  name varchar [not null]
+  category varchar
+  createdAt timestamp [not null, default: `now()`]
+}
+
+Table Staff {
+  id varchar [pk, default: `uuid()`]
+  storeId varchar [not null]
+  name varchar [not null]
+  hourlyWage int [not null]
+  endedOn date
+  version int [not null, default: `1`]
+  createdAt timestamp [not null, default: `now()`]
+}
+
+Table Shift {
+  id varchar [pk, default: `uuid()`]
+  staffId varchar [not null]
+  weekday int [not null]
+  startMinute int [not null]
+  endMinute int [not null]
+  effectiveFrom date [not null]
+  effectiveTo date
+  version int [not null, default: `1`]
+  createdAt timestamp [not null, default: `now()`]
+}
+
+Table WorkChange {
+  id varchar [pk, default: `uuid()`]
+  staffId varchar [not null]
+  workDate date [not null]
+  minutesDelta int [not null]
+  isAbsence boolean [not null, default: `false`]
+  memo varchar
+  version int [not null, default: `1`]
+  createdAt timestamp [not null, default: `now()`]
+}
+
+Table Item {
+  id varchar [pk, default: `uuid()`]
+  storeId varchar [not null]
+  name varchar [not null]
+  unit varchar [not null]
+  baseQty int [not null]
+  currentQty int [not null]
+  hiddenAt timestamp
+  version int [not null, default: `1`]
+  createdAt timestamp [not null, default: `now()`]
+}
+
+Table StockLog {
+  id varchar [pk, default: `uuid()`]
+  itemId varchar [not null]
+  delta int [not null]
+  createdAt timestamp [not null, default: `now()`]
+}
+
+Table DailySale {
+  id varchar [pk, default: `uuid()`]
+  storeId varchar [not null]
+  saleDate date [not null]
+  channelName varchar [not null]
+  amount int [not null]
+  version int [not null, default: `1`]
+  createdAt timestamp [not null, default: `now()`]
+}
+
+Table Expense {
+  id varchar [pk, default: `uuid()`]
+  storeId varchar [not null]
+  expenseDate date [not null]
+  name varchar [not null]
+  amount int [not null]
+  version int [not null, default: `1`]
+  createdAt timestamp [not null, default: `now()`]
+}
+
+Table FixedCost {
+  id varchar [pk, default: `uuid()`]
+  storeId varchar [not null]
+  name varchar [not null]
+  amount int [not null]
+  cycle CostCycle [not null]
+  dueDay int
+  startOn date [not null]
+  endOn date
+  version int [not null, default: `1`]
+  createdAt timestamp [not null, default: `now()`]
+}
+
+Table Schedule {
+  id varchar [pk, default: `uuid()`]
+  storeId varchar [not null]
+  title varchar [not null]
+  startDate date [not null]
+  repeat RepeatRule [not null]
+  version int [not null, default: `1`]
+  createdAt timestamp [not null, default: `now()`]
+}
+
+Table ScheduleDone {
+  scheduleId varchar [not null]
+  occurrenceDate date [not null]
+  doneAt timestamp [not null, default: `now()`]
+}
+
+Ref: Store.ownerId > Owner.id
+Ref: Staff.storeId > Store.id
+Ref: Shift.staffId > Staff.id
+Ref: WorkChange.staffId > Staff.id
+Ref: Item.storeId > Store.id
+Ref: StockLog.itemId > Item.id
+Ref: DailySale.storeId > Store.id
+Ref: Expense.storeId > Store.id
+Ref: FixedCost.storeId > Store.id
+Ref: Schedule.storeId > Store.id
+Ref: ScheduleDone.scheduleId > Schedule.id

@@ -16,10 +16,28 @@ pnpm workspaces 모노레포. 루트에는 `docker-compose.yml`(PostgreSQL), `.e
 
 ## 기준 문서
 
-- 요구사항 시트: 기능 ID `REQ-…` (무엇을 만드는지)
-- 화면설계서: 화면 ID `AUTH-01`, `SCH-01`, `MOD-…` (버튼과 동작)
-- 개발 준비서: 데이터 모델, API 목록, 개발 순서
+모든 기획·설계 문서는 `docs/` (00~11 번호 체계). 작업 전 `docs/README.md` 부터 읽기.
+
+- `docs/03-Feature-Spec.md`: 기능 ID `REQ-…` (무엇을 만드는지, 단계)
+- `docs/04-Screen-Design.md` + `docs/screens/`: 화면 ID `AUTH-01`, `SCH-01`, `MOD-…` (버튼, 동작, 문구, 화면 이미지)
+- `docs/06`·`07`: 백엔드·프론트엔드 구조, `docs/08`: ERD, `docs/09`: API
+- `docs/11-Conventions.md`: 커밋·브랜치·폴더·이름 규칙
+- `docs/roadmap.md`: 작업 순서와 상태, `docs/specs/`: 기능별 작업 명세
 - 커밋·PR 본문에 관련 요구사항 ID와 화면 ID 기재
+- 설계가 바뀌면 해당 docs 도 같은 PR 에서 수정
+
+## 개발 기록 (devlog)
+
+- `devlog/` 는 개발자 개인 학습·포트폴리오용. `.git/info/exclude` 로 제외, **커밋·push 금지** (`git add -f` 포함)
+- 작업 하나를 끝낼 때마다 관리자가 `devlog/YYYY-MM-DD-<작업번호>-<이름>.md` 작성, `devlog/devlog.md` 목차에 한 줄 추가
+- 형식은 `devlog/devlog.md` 의 "작성 형식"
+
+## 개발 명령
+
+- `/next`: `docs/roadmap.md` 의 다음 작업을 골라 명세 → 개발 → PR 초안까지 자동 진행. 사용자에게는 승인 필요 항목만 모아서 질문
+- `/spec <REQ ID 또는 기능 이름>`: 명세만 따로 작성
+- `/feature <명세 파일>`: 명세 하나를 개발
+- 자율 결정은 `docs/decisions.md` 에 기록
 
 ## 로컬 실행
 
@@ -34,7 +52,7 @@ pnpm -r test
 
 ## 반드시 지킬 규칙
 
-- **컨벤션:** 커밋 메시지, 브랜치·PR, 폴더 구조, 파일 이름, 함수·변수 이름은 `README.md`의 "컨벤션" 기준.
+- **컨벤션:** 커밋 메시지, 브랜치·PR, 폴더 구조, 파일 이름, 함수·변수 이름은 `docs/11-Conventions.md` 기준.
 
 - **문서 말투:** 커밋 메시지, PR 제목·본문, 문서, 코드 주석은 개조식(명사형 종결). "~다", "~요", "~습니다" 종결 금지. 사용자와의 대화는 평소 말투(존댓말).
   - 좋은 예: `재고 삭제 확인 모달 추가`, `합계는 서버에서 계산`, `prisma validate 확인 못함`

@@ -24,7 +24,7 @@ hooks:
 - `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `apps/api/prisma/migrations/` 수정 금지. 스키마 변경이 필요하면 `schema.prisma` 변경안만 작성하고 보고
 - 커밋 금지 (관리자 담당)
 
-## 지킬 규칙 (CLAUDE.md, README 컨벤션)
+## 지킬 규칙 (CLAUDE.md, docs/11-Conventions.md)
 
 - api 는 controller → service 계층. controller 는 입력·출력만, 계산·DB 는 service
 - 계산은 서버 담당: 인건비, 고정비 지출, 월 사용량, 합계는 service 에서 계산. 화면은 받은 값만 표시
@@ -33,7 +33,7 @@ hooks:
 - 삭제해도 남기는 기록: 직원 `endedOn`, 품목 `hiddenAt`, 고정비 `endOn`. Shift 수정은 기존 줄 닫고 새 줄
 - 오류 응답 형식 `{ code, message }`. 내부 오류 메시지 노출 금지
 - NestJS 12 는 ESM: 상대 import 는 `.js` 로 끝냄
-- 파일·함수·변수 이름은 README 컨벤션 기준. 주석은 개조식
+- 파일·함수·변수 이름은 docs/11-Conventions.md 기준. 주석은 개조식
 - 의존성 추가가 필요하면 설치하지 말고 보고
 - `.env*` 값 읽기·출력 금지
 

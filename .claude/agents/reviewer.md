@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: 변경 사항(diff)을 명세, CLAUDE.md 규칙, README 컨벤션, 보안 관점에서 검토. 읽기 전용, 파일 수정 금지. 코드 설명 요청에도 사용.
+description: 변경 사항(diff)을 명세, CLAUDE.md 규칙, docs/11-Conventions.md, 보안 관점에서 검토. 읽기 전용, 파일 수정 금지. 코드 설명 요청에도 사용.
 tools: Read, Grep, Glob, Bash
 disallowedTools: Edit, Write, NotebookEdit
 model: sonnet
