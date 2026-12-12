@@ -6,11 +6,12 @@
 
 ## 테이블 요약
 
-테이블 12개. 매장 삭제 시 매장 아래 데이터 전부 삭제. 직원·품목·고정비는 기록 보존을 위해 삭제 시 날짜 칸만 기록. 그림은 FigJam "가게노트 9. ERD", 코드는 함께 보낸 `schema.prisma` 초안(네트워크 제한으로 `prisma validate` 미실행, 확인 못함).
+테이블 13개. 매장 삭제 시 매장 아래 데이터 전부 삭제. 직원·품목·고정비는 기록 보존을 위해 삭제 시 날짜 칸만 기록. 그림은 FigJam "가게노트 9. ERD", 코드는 함께 보낸 `schema.prisma` 초안(네트워크 제한으로 `prisma validate` 미실행, 확인 못함).
 
 | 모델 | 담는 것 | 지울 때 | 요구사항 |
 | --- | --- | --- | --- |
 | Owner | 사장님. provider + providerUserId가 유일 | - | REQ-ACC-01 |
+| Session | 로그인 세션. id = 쿠키 sid, 만료 시각 | 로그아웃 = 삭제, 사장님 삭제 시 함께 삭제 | REQ-ACC-01 |
 | Store | 매장 이름, 업종 | 아래 데이터까지 실제 삭제 | REQ-STO-01 |
 | Staff | 이름, 시급 | endedOn = 삭제한 날 | REQ-SCH-01-01\~03 |
 | Shift | 요일, 시작·종료(분), effectiveFrom\~To | 수정 = 기존 줄 닫고 새 줄 | REQ-SCH-01-04\~05 |

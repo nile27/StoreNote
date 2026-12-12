@@ -38,8 +38,20 @@ model Owner {
   name           String?
   createdAt      DateTime     @default(now())
   stores         Store[]
+  sessions       Session[]
 
   @@unique([provider, providerUserId])
+}
+
+// 로그인 세션 (REQ-ACC-01). 쿠키 sid 값 = id
+model Session {
+  id        String   @id // 32바이트 난수 hex
+  ownerId   String
+  owner     Owner    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([ownerId])
 }
 
 // 매장 (REQ-STO-01). 삭제 시 하위 데이터 전부 삭제 (onDelete: Cascade)
