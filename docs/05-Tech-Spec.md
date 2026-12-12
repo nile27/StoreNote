@@ -28,10 +28,15 @@ Dec 12, 2026 · @임민규
 | --- | --- | --- |
 | 패키지 관리 | pnpm workspaces | 별도 도구 없이 모노레포 구성 |
 | 프론트 | React + Vite + TypeScript | 정의서에서 React로 정함 |
+| 라우터 | React Router | 화면 ID 별 경로(`/login`, `/stores/:storeId/…`) 구성 |
+| 스타일 | Tailwind CSS 4 | 디자인 토큰(색·글자 크기·둥글기)을 `@theme` 한 곳에서 관리 |
+| 서버 상태 | TanStack Query | 서버 응답 캐시, 로딩·오류 상태, 저장 후 다시 불러오기 |
+| 화면 상태 | zustand | 여러 화면이 함께 쓰는 화면 전용 상태(서버 값 제외) |
 | 서버 | NestJS | 프론트와 같은 언어, 모듈 구조가 기본 |
 | DB | PostgreSQL | 결근 처리처럼 여러 줄을 한 번에 바꾸는 트랜잭션 필요 |
 | ORM | Prisma | 스키마 파일 하나로 테이블과 타입 동시 생성 |
-| 공유 코드 | packages/shared | API 요청·응답 타입, 입력 검증 규칙 |
+| 공유 코드 | packages/shared | API 요청·응답 타입, 입력 검사 함수(라이브러리 없이 직접 작성) |
+| 쿠키 | cookie-parser | 서버에서 세션 쿠키 `sid` 읽기 |
 | 로컬 DB | Docker로 PostgreSQL 실행 | 설치 없이 실행·삭제 |
 
 ```

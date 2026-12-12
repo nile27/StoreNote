@@ -9,7 +9,7 @@
 ## 1. 뼈대
 
 - [x] 1-1 모노레포, NestJS·Vite, Prisma 초기 스키마, CI, 에이전트 설정
-- [~] 1-2 문서 체계(docs 00~11), 로드맵, /next·/spec·/feature 명령 — `chore/docs-and-commands`
+- [x] 1-2 문서 체계(docs 00~11), 로드맵, /next·/spec·/feature 명령 — PR #1
 
 ## 2. 로그인·매장
 

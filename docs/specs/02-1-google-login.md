@@ -14,8 +14,8 @@
 - 이후 모든 매장 API 가 로그인 사장님 기준으로 동작하므로 가장 먼저 필요
 - 카카오 로그인은 다음 명세(02-2)로 분리
 
-## 선행 작업 (관리자, 사용자 승인 후 별도 커밋)
-1. 의존성 추가: web `react-router`, api `cookie-parser` + `@types/cookie-parser`
+## 선행 작업 (관리자, 2026-12-12 사용자 승인, 별도 커밋으로 완료)
+1. 의존성 추가: web `react-router`, `tailwindcss`, `@tailwindcss/vite`, `@tanstack/react-query`, `zustand` / api `cookie-parser` + `@types/cookie-parser`. Tailwind 토큰은 `apps/web/src/index.css` `@theme` 에 설정 완료
 2. 스키마: `Session` 모델 추가 후 `prisma migrate dev --name add_session`
    ```prisma
    // 로그인 세션. 쿠키 sid 값 = id
@@ -39,17 +39,25 @@
   - 토큰: `https://oauth2.googleapis.com/token`
   - 사용자 정보: `https://openidconnect.googleapis.com/v1/userinfo` (`sub`, `email`, `name`)
 - state: 난수, 10분짜리 httpOnly 쿠키 `oauth_state` 에 저장 후 callback 에서 비교
-- 세션 쿠키 `sid`: httpOnly, SameSite=Lax, path `/`, 운영 환경에서만 Secure, 유효 14일 (추정, 변경 가능)
+- 세션 쿠키 `sid`: httpOnly, SameSite=Lax, path `/`, 운영 환경에서만 Secure, 유효 14일 (2026-12-12 사용자 승인)
 - 세션 검사는 `SessionGuard` 하나로 통일, `@CurrentOwner()` 데코레이터로 controller 에 전달
 - 오류 응답 `{ code, message }` 를 전역 예외 필터로 통일 (`apps/api/src/common/`)
+- `PrismaService` 는 `apps/api/src/common/` 에 추가 (06-Backend-Architecture 기준)
+- Google 호출은 `GoogleClient` 클래스 하나로 분리, 테스트에서 provider override 로 mock
+- 환경변수는 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `WEB_ORIGIN` 사용. 테스트는 `.env` 에 기대지 않고 테스트 안에서 값 지정 (CI 에는 테스트 전용 값 설정됨)
+- e2e 는 실제 PostgreSQL 사용. 테스트마다 만든 Owner·Session 정리
+- web: `/api/me` 조회는 TanStack Query `useQuery` (키 `['me']`), 로그아웃은 `useMutation` 성공 시 `['me']` 캐시 제거. `QueryClientProvider` 는 `main.tsx`
+- web: 로그인·로그아웃 화면 스타일은 Tailwind 토큰(`docs/07` 3-3) 사용, 색 값 직접 쓰기 금지. 레이아웃은 `docs/screens/AUTH-02~04` 이미지 기준 (상단 로고 줄 64px, 가운데 흰 카드 440px)
+- `/api/me` 응답 타입 `Me` 는 `packages/shared/src/types` 에 추가 (타입만). 2-1 은 요청 본문이 없어 검사 함수 없음
 
 ## 수정 범위
 - tester: `apps/api/src/modules/auth/*.spec.ts`, `apps/api/test/auth.e2e-spec.ts`
 - implementer:
   - `apps/api/src/modules/auth/` (controller, service, google 클라이언트, guard, decorator)
-  - `apps/api/src/common/` (오류 필터)
+  - `apps/api/src/common/` (오류 필터, PrismaService)
   - `apps/api/src/main.ts`, `apps/api/src/app.module.ts`
-  - `apps/web/src/` (라우터, 로그인 화면, 로그인 필요 화면 처리, api 함수)
+  - `apps/web/src/` (라우터, 로그인·로그아웃 화면, 로그인 필요 화면 처리, api 함수, TopNav 로그아웃)
+  - `packages/shared/src/` (`/api/me` 응답 타입, 타입만)
   - 이 밖의 파일은 먼저 보고
 
 ## 성공 기준
@@ -68,10 +76,11 @@ api (테스트로 확인, Google 호출은 mock)
 
 web (관리자가 브라우저로 직접 확인, web 테스트 도구는 아직 없음)
 
-9. `/login`: 구글 로그인 버튼 → `/api/auth/google` 이동. 문구·배치는 화면 설계서(04) AUTH-02
-10. `/login?error=1`: 화면 설계서(04) AUTH-04 실패 문구 표시
-11. 로그인 필요 화면(`/stores` 이하)에서 `/api/me` 가 401 → `/login` 으로 이동
-12. 상단 메뉴의 로그아웃 → `POST /api/auth/logout` 후 `/login` 이동 (AUTH-03)
+9. `/login` (AUTH-02): 제목 "로그인", 안내 "비밀번호 없이, 쓰던 계정으로 들어와요.", 버튼 "Google로 계속하기" → `/api/auth/google` 이동, 약관 문구 "계속하면 이용약관과 개인정보처리방침에 동의하게 돼요." (링크 없음). 카카오 버튼은 2-2 에서 추가
+10. `/login?error=1` (AUTH-04): 위 화면 + 오류 알림 "로그인하지 못했어요" / "로그인을 취소했거나 연결이 끊겼어요. 아래 버튼으로 다시 시도해 주세요."
+11. 로그인 필요 화면(`/stores` 이하)에서 `/api/me` 가 401 → `/login` 으로 이동. `/stores` 는 매장 목록(2-3) 전까지 TopNav + 빈 본문
+12. 상단 메뉴의 "로그아웃" → `POST /api/auth/logout` 후 `/logout` 이동
+13. `/logout` (AUTH-03): 제목 "로그아웃했어요", 안내 "저장한 기록은 그대로 남아 있어요.", "다시 로그인" → `/login`, "첫 화면으로" → `/` (랜딩은 2-4, 그 전까지 `/` 는 `/login` 으로 이동)
 
 ## 실행할 명령
 - red/green 확인: `pnpm --filter api test`, `pnpm --filter api test:e2e`
@@ -87,5 +96,4 @@ web (관리자가 브라우저로 직접 확인, web 테스트 도구는 아직 
 - 기대값: red 단계에서 1~8 전부 실패 → green 단계에서 전부 통과
 
 ## 미확인 사항
-- 세션 유효 기간 14일: 기획 문서에 근거 없음 (추정)
-- 화면 설계서(04) AUTH-02~04 의 정확한 문구: 구현 전 화면설계서에서 확인 필요
+- 실제 Google 로그인 동작: 사용자가 OAuth 클라이언트 등록·`.env` 입력 후 브라우저로 확인
