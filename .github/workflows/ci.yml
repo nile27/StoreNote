@@ -1,0 +1,44 @@
+# PR·push 마다 린트, 빌드(타입 검사), 테스트 실행
+# 이 잡(check)을 main 브랜치 보호 규칙의 필수 체크로 지정 → 실패 시 머지 불가
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: 의존성 설치
+        run: pnpm install --frozen-lockfile
+
+      - name: 린트
+        run: pnpm lint
+
+      - name: 빌드 (타입 검사 포함)
+        run: pnpm build
+
+      - name: 단위 테스트
+        run: pnpm --filter api test
+
+      - name: e2e 테스트
+        run: pnpm --filter api test:e2e

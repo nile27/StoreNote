@@ -1,0 +1,16 @@
+# 로컬 개발용 PostgreSQL (배포용 아님)
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: gagenote
+      POSTGRES_PASSWORD: gagenote
+      POSTGRES_DB: gagenote
+      TZ: Asia/Seoul
+    ports:
+      - "5432:5432"
+    volumes:
+      - gagenote-db:/var/lib/postgresql/data
+
+volumes:
+  gagenote-db:

@@ -1,0 +1,17 @@
+{
+  "name": "storenote",
+  "private": true,
+  "description": "가게노트: 사장님용 매장 관리 웹",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "dev:api": "pnpm --filter api dev",
+    "dev:web": "pnpm --filter web dev",
+    "lint": "pnpm -r lint",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test"
+  }
+}

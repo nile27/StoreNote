@@ -1,0 +1,9 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# 설치 스크립트 실행 허용 (Prisma 엔진·클라이언트 생성)
+allowBuilds:
+  "@prisma/client": true
+  "@prisma/engines": true
+  prisma: true

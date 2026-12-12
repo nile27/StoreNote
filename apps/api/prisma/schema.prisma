@@ -1,0 +1,206 @@
+// 가게노트 1차 데이터 모델 (초안, 2026-12-12)
+// 요구사항 ID는 요구사항 시트, 화면 ID는 화면설계서 기준
+// 인건비와 고정비 지출은 저장하지 않고 조회 시 계산
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AuthProvider {
+  GOOGLE
+  KAKAO
+}
+
+enum CostCycle {
+  MONTHLY
+  WEEKLY
+  DAILY
+}
+
+enum RepeatRule {
+  ONCE
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+// 사장님 (REQ-ACC-01)
+model Owner {
+  id             String       @id @default(uuid())
+  provider       AuthProvider
+  providerUserId String
+  email          String?
+  name           String?
+  createdAt      DateTime     @default(now())
+  stores         Store[]
+
+  @@unique([provider, providerUserId])
+}
+
+// 매장 (REQ-STO-01). 삭제 시 하위 데이터 전부 삭제 (onDelete: Cascade)
+model Store {
+  id          String      @id @default(uuid())
+  ownerId     String
+  owner       Owner       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name        String
+  category    String?
+  createdAt   DateTime    @default(now())
+  staff       Staff[]
+  items       Item[]
+  dailySales  DailySale[]
+  expenses    Expense[]
+  fixedCosts  FixedCost[]
+  schedules   Schedule[]
+
+  @@index([ownerId])
+}
+
+// 직원 (REQ-SCH-01-01~03). 삭제 시 endedOn만 기록
+model Staff {
+  id          String       @id @default(uuid())
+  storeId     String
+  store       Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name        String
+  hourlyWage  Int
+  endedOn     DateTime?    @db.Date
+  version     Int          @default(1)
+  createdAt   DateTime     @default(now())
+  shifts      Shift[]
+  workChanges WorkChange[]
+
+  @@index([storeId])
+}
+
+// 정시 근무 (REQ-SCH-01-04~05). 수정 시 기존 줄의 effectiveTo 기록 후 새 줄 생성
+model Shift {
+  id            String    @id @default(uuid())
+  staffId       String
+  staff         Staff     @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  weekday       Int       // 0=일 ~ 6=토
+  startMinute   Int       // 0시부터 분, 30분 단위 (예: 600 = 10:00)
+  endMinute     Int
+  effectiveFrom DateTime  @db.Date
+  effectiveTo   DateTime? @db.Date // null = 지금 적용 중
+  version       Int       @default(1)
+  createdAt     DateTime  @default(now())
+
+  @@index([staffId, weekday])
+}
+
+// 추가·변경 근무, 결근 (REQ-ATT-01)
+model WorkChange {
+  id           String   @id @default(uuid())
+  staffId      String
+  staff        Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  workDate     DateTime @db.Date
+  minutesDelta Int      // 30분 단위 +/-. 결근은 0, isAbsence로 판단
+  isAbsence    Boolean  @default(false)
+  memo         String?
+  version      Int      @default(1)
+  createdAt    DateTime @default(now())
+
+  @@index([staffId, workDate])
+}
+
+// 재고 품목 (REQ-INV-01). 삭제 시 hiddenAt만 기록
+model Item {
+  id         String     @id @default(uuid())
+  storeId    String
+  store      Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name       String
+  unit       String
+  baseQty    Int
+  currentQty Int
+  hiddenAt   DateTime?
+  version    Int        @default(1)
+  createdAt  DateTime   @default(now())
+  logs       StockLog[]
+
+  @@index([storeId])
+}
+
+// 재고 변화 기록 (REQ-INV-02). 저장 한 번 = 한 줄
+model StockLog {
+  id        String   @id @default(uuid())
+  itemId    String
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  delta     Int
+  createdAt DateTime @default(now())
+
+  @@index([itemId, createdAt])
+}
+
+// 일 매출 (REQ-SAL-01). 채널은 이름 직접 입력 (가정)
+model DailySale {
+  id          String   @id @default(uuid())
+  storeId     String
+  store       Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  saleDate    DateTime @db.Date
+  channelName String
+  amount      Int
+  version     Int      @default(1)
+  createdAt   DateTime @default(now())
+
+  @@index([storeId, saleDate])
+}
+
+// 기타 지출 (REQ-SAL-01-03)
+model Expense {
+  id          String   @id @default(uuid())
+  storeId     String
+  store       Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  expenseDate DateTime @db.Date
+  name        String
+  amount      Int
+  version     Int      @default(1)
+  createdAt   DateTime @default(now())
+
+  @@index([storeId, expenseDate])
+}
+
+// 고정비 (REQ-SAL-02-06~09). 삭제 시 endOn만 기록
+model FixedCost {
+  id        String    @id @default(uuid())
+  storeId   String
+  store     Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  name      String
+  amount    Int
+  cycle     CostCycle
+  dueDay    Int?      // 매월이면 1~31, 매주면 0~6, 매일이면 null
+  startOn   DateTime  @db.Date
+  endOn     DateTime? @db.Date
+  version   Int       @default(1)
+  createdAt DateTime  @default(now())
+
+  @@index([storeId])
+}
+
+// 일정 (REQ-CAL-01)
+model Schedule {
+  id        String         @id @default(uuid())
+  storeId   String
+  store     Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  title     String
+  startDate DateTime       @db.Date
+  repeat    RepeatRule
+  version   Int            @default(1)
+  createdAt DateTime       @default(now())
+  dones     ScheduleDone[]
+
+  @@index([storeId])
+}
+
+// 일정 완료 체크. 반복 일정은 회차(날짜)마다 한 줄
+model ScheduleDone {
+  scheduleId     String
+  schedule       Schedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  occurrenceDate DateTime @db.Date
+  doneAt         DateTime @default(now())
+
+  @@id([scheduleId, occurrenceDate])
+}

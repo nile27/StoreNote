@@ -1,0 +1,17 @@
+node_modules
+dist
+coverage
+*.log
+.DS_Store
+
+# 비밀값
+.env
+.env.*
+!.env.example
+
+# Claude Code 개인 설정·작업 폴더
+.claude/settings.local.json
+.claude/worktrees/
+
+# 빌드 산출물
+*.tsbuildinfo
