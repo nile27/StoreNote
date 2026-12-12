@@ -70,3 +70,17 @@ jobs:
 
       - name: e2e 테스트
         run: pnpm --filter api test:e2e
+
+      - name: Playwright 브라우저 설치
+        run: pnpm --filter web exec playwright install --with-deps chromium
+
+      - name: 브라우저 e2e 테스트
+        run: pnpm --filter web test:e2e
+
+      - name: 브라우저 e2e 결과 보관 (실패 시)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7
