@@ -1,5 +1,56 @@
 {
   "permissions": {
+    "allow": [
+      "Edit(apps/**)",
+      "Edit(packages/**)",
+      "Edit(docs/**)",
+      "Edit(devlog/**)",
+      "Bash(pnpm lint)",
+      "Bash(pnpm lint *)",
+      "Bash(pnpm build)",
+      "Bash(pnpm build *)",
+      "Bash(pnpm test)",
+      "Bash(pnpm test *)",
+      "Bash(pnpm --filter * lint)",
+      "Bash(pnpm --filter * build)",
+      "Bash(pnpm --filter * test)",
+      "Bash(pnpm --filter * test *)",
+      "Bash(pnpm --filter * test:e2e)",
+      "Bash(pnpm dev:api)",
+      "Bash(pnpm dev:web)",
+      "Bash(pnpm --filter api exec prisma generate)",
+      "Bash(pnpm --filter api exec prisma validate)",
+      "Bash(pnpm --filter api exec prisma migrate status)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git diff)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git branch *)",
+      "Bash(git switch *)",
+      "Bash(git checkout -b *)",
+      "Bash(git fetch)",
+      "Bash(git fetch *)",
+      "Bash(git add *)",
+      "Bash(git rev-parse *)",
+      "Bash(.claude/hooks/check-scope.sh *)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(grep *)",
+      "Bash(find *)",
+      "Bash(wc *)",
+      "Bash(head *)",
+      "Bash(tail *)"
+    ],
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git merge *)",
+      "Bash(git rebase *)",
+      "Bash(git reset *)",
+      "Bash(gh pr create *)"
+    ],
     "deny": [
       "Read(./.env)",
       "Read(./.env.local)",
@@ -9,14 +60,6 @@
       "Bash(git push --force *)",
       "Bash(git push -f *)",
       "Bash(gh pr merge *)"
-    ],
-    "ask": [
-      "Bash(git commit *)",
-      "Bash(git push *)",
-      "Bash(git merge *)",
-      "Bash(git rebase *)",
-      "Bash(git reset *)",
-      "Bash(gh pr create *)"
     ]
   },
   "hooks": {
