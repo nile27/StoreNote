@@ -37,6 +37,7 @@ Dec 12, 2026 · @임민규
 | ORM | Prisma | 스키마 파일 하나로 테이블과 타입 동시 생성 |
 | 공유 코드 | packages/shared | API 요청·응답 타입, 입력 검사 함수(라이브러리 없이 직접 작성) |
 | 쿠키 | cookie-parser | 서버에서 세션 쿠키 `sid` 읽기 |
+| 브라우저 테스트 | Playwright | 실제 서버를 띄워 화면 문구·이동 확인 |
 | 로컬 DB | Docker로 PostgreSQL 실행 | 설치 없이 실행·삭제 |
 
 ```

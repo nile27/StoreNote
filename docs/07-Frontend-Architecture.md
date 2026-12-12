@@ -71,6 +71,13 @@ apps/web/src/
 - Tailwind CSS 4. 토큰은 `src/index.css` 의 `@theme` (색 `bg-page`, `text-ink`, `bg-primary` 등, 글자 `text-title`·`text-body`·`text-caption`, 둥글기 `rounded-card`·`rounded-button`)
 - 토큰 값은 `docs/screens` 이미지 측정값. 새 색이 필요하면 `@theme` 에 이름 붙여 추가, 화면 코드에 색 값 직접 쓰기 금지
 
+## 3-4. 브라우저 e2e (Playwright)
+
+- 위치: `apps/web/e2e/*.spec.ts`, 설정 `apps/web/playwright.config.ts`. 실행 `pnpm --filter web test:e2e`
+- `webServer` 로 api·web 을 함께 띄워 실제 서버로 확인. 외부(Google 등)로 나가는 요청은 `page.route` 로 차단
+- web 에서 DB 에 직접 접근하지 않음. 로그인 상태가 필요하면 `page.route` 로 `/api/me` 응답만 대신 (추후 테스트용 로그인 방법 정하면 교체)
+- 화면 기준: 성공 기준의 문구·이동. 픽셀 비교는 하지 않음
+
 ## 4. 공통 패턴: 줄 안 수정 (REQ-CMN-01-01)
 
 재고·고정비·일별 입력 공통.

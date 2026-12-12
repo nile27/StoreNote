@@ -23,7 +23,8 @@ hooks:
 - `apps/api/src/**/*.spec.ts` (Vitest 단위, 구현 파일 옆)
 - `apps/api/test/` (e2e)
 - `apps/web/src/**/*.test.ts(x)`
-- 테스트 설정: `apps/api/vitest.config.ts`, `apps/api/vitest.config.e2e.ts` (이 두 파일만)
+- `apps/web/e2e/` (Playwright 브라우저 e2e)
+- 테스트 설정: `apps/api/vitest.config.ts`, `apps/api/vitest.config.e2e.ts`, `apps/web/playwright.config.ts` (이 세 파일만)
 
 구현 코드는 읽기만. Bash 로 파일 쓰기 금지 (`sed -i`, `>` 리다이렉트 포함). 커밋 금지 (관리자 담당).
 
