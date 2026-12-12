@@ -10,7 +10,7 @@ argument-hint: <명세 파일> (예: docs/specs/02-1-google-login.md)
 0. 준비
    - 명세 전체와 `docs/README.md` 읽기. 빈칸·모순이 있으면 시작 전에 질문
    - 명세의 "선행 작업"이 남아 있으면 먼저 처리: 의존성·스키마·CI 변경은 내용 제시 후 사용자 승인, 승인 후 관리자가 직접 적용
-   - `git switch -c feat/<명세 이름>` (main 에서 분기), 기준 커밋 기록
+   - `git fetch` 후 `git switch -c feat/<명세 이름> origin/dev` (dev 에서 분기), 기준 커밋 기록
 1. tester (모드 1): 명세 전달 → red 테스트 작성. 실패 이유가 명세 위반인지 확인
    - `.claude/hooks/check-scope.sh red` 통과 → 커밋 메시지 제시, 사용자 허락 후 커밋
 2. implementer: 명세 + red 테스트 전달 → green

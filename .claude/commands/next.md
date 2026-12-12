@@ -8,9 +8,10 @@ description: 로드맵의 다음 작업을 스스로 골라 명세 작성부터 
 
 - `git status`, `git branch --show-current`, `git log --oneline -5`
 - 커밋 안 된 변경이 있으면: 무엇인지 요약 → 적절한 브랜치(`chore/…` 등)에 커밋 → PR 초안 → 여기서 멈추고 보고 (PR 쌓기 금지)
-- 로드맵에 `[~]` 작업이 있으면: 그 PR 이 main 에 머지됐는지 확인 (`git fetch`, `git log origin/main`)
-  - 머지됨 → `[x]` 로 바꾸고 main 최신화 후 다음 작업으로
+- 로드맵에 `[~]` 작업이 있으면: 그 PR 이 dev 에 머지됐는지 확인 (`git fetch`, `gh pr view <번호> --json state`, `git log origin/dev`)
+  - 머지됨 → 다음 작업 브랜치에서 `[x]` 로 바꾸고 다음 작업으로
   - 머지 안 됨 → 그 작업 이어서 진행하거나, 리뷰 대기면 보고 후 멈춤
+- 방금 `[x]` 가 된 작업이 로드맵 단계(1~7)의 마지막이면: 다음 작업 대신 dev → main PR(`release: <단계 이름>`) 초안을 허락 후 만들고 멈춤
 
 ## 2. 다음 작업 선택
 
