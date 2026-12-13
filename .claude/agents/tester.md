@@ -23,6 +23,7 @@ hooks:
 - `apps/api/src/**/*.spec.ts` (Vitest 단위, 구현 파일 옆)
 - `apps/api/test/` (e2e)
 - `apps/web/src/**/*.test.ts(x)`
+- `packages/shared/src/**/*.test.ts` (검사 함수 단위)
 - `apps/web/e2e/` (Playwright 브라우저 e2e)
 - 테스트 설정: `apps/api/vitest.config.ts`, `apps/api/vitest.config.e2e.ts`, `apps/web/playwright.config.ts` (이 세 파일만)
 
