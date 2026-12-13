@@ -12,7 +12,7 @@ pnpm workspaces 모노레포. 루트에는 `docker-compose.yml`(PostgreSQL), `.e
 
 - **NestJS 12는 ESM 전용:** 상대 경로 import 는 `.js` 로 끝냄, `__dirname` 대신 `import.meta.dirname`, 테스트는 Vitest(`vi.fn()`).
 - **Prisma 는 6.19.3 고정:** 7 이상은 스키마의 `url`·generator 방식이 달라 현재 `schema.prisma` 와 맞지 않음. 올릴 때는 먼저 질문.
-- **공유 패키지:** `@gagenote/shared` 는 지금 타입만 export. 값 추가 시 빌드 방식 결정 필요.
+- **공유 패키지:** `@gagenote/shared` 는 tsc 로 `dist` 빌드 후 사용 (api·web 모두 `dist` 를 읽음). `pnpm install` 때 prepare 로 자동 빌드, shared 수정 후에는 `pnpm --filter @gagenote/shared build`. 검사 함수 단위 테스트는 shared 안 `*.test.ts`.
 
 ## 기준 문서
 
