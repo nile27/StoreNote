@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { validateStaffInput } from '@gagenote/shared'
 import type { ApiError, StaffItem } from '@gagenote/shared'
+import { getStaff } from '../../api/staff.api'
 import { Modal } from '../../components/common/Modal'
 import { useCreateStaff, useDeleteStaff, useUpdateStaff } from '../../hooks/useStaff'
 
@@ -25,6 +27,9 @@ export function StaffFormModal({
   const create = useCreateStaff(storeId)
   const update = useUpdateStaff(storeId, staff?.id ?? '')
   const remove = useDeleteStaff(storeId, staff?.id ?? '')
+  // 저장에 쓰는 version. 409 일 때만 최신으로 갱신 (백그라운드 refetch 로는 안 바뀜)
+  const [version, setVersion] = useState(staff?.version ?? 0)
+  const queryClient = useQueryClient()
   const pending = create.isPending || update.isPending || remove.isPending
 
   // 이름·시급이 틀리면 저장 잠금 (서버도 같은 함수로 검사)
@@ -32,11 +37,28 @@ export function StaffFormModal({
 
   const onError = (e: unknown) => setError((e as ApiError).message ?? '잠시 후 다시 시도해 주세요.')
 
+  // 409 면 최신 목록에서 같은 id 의 version 만 가져옴, 입력값 유지
+  const onUpdateError = async (e: unknown) => {
+    onError(e)
+    if ((e as ApiError).code !== 'CONFLICT') return
+    try {
+      const list = await queryClient.fetchQuery({
+        queryKey: ['stores', storeId, 'staff'],
+        queryFn: () => getStaff(storeId),
+        staleTime: 0,
+      })
+      const latest = list.find((x) => x.id === staff?.id)
+      if (latest) setVersion(latest.version)
+    } catch {
+      // 조회 실패 시 version 유지, 다시 저장하면 409 안내
+    }
+  }
+
   const save = () => {
     if (!result.ok) return
     setError(null)
     if (staff) {
-      update.mutate({ ...result.value, version: staff.version }, { onSuccess: onClose, onError })
+      update.mutate({ ...result.value, version }, { onSuccess: onClose, onError: onUpdateError })
     } else {
       create.mutate(result.value, { onSuccess: onClose, onError })
     }
