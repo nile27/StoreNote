@@ -25,6 +25,7 @@ export default defineConfig({
         GOOGLE_REDIRECT_URI: 'http://localhost:3000/api/auth/google/callback',
         WEB_ORIGIN: 'http://localhost:5173',
         PORT: '3000',
+        ENABLE_TEST_LOGIN: '1',
       },
     },
     {

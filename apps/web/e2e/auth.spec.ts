@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { loginAsTestOwner } from './helpers';
 
 const SHOT_DIR = 'test-results/screens';
 
@@ -65,18 +66,7 @@ test.describe('로그인·로그아웃 화면 (02-1)', () => {
   });
 
   test('12: 상단 메뉴 로그아웃 → 실제 POST /api/auth/logout 후 /logout 이동', async ({ page }) => {
-    await page.route('**/api/me', (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          id: 'e2e-owner',
-          name: '테스트 사장님',
-          email: 'e2e@example.com',
-          provider: 'GOOGLE',
-        }),
-      }),
-    );
+    await loginAsTestOwner(page);
 
     await page.goto('/stores');
     await expect(page).toHaveURL(/\/stores$/);
@@ -90,8 +80,7 @@ test.describe('로그인·로그아웃 화면 (02-1)', () => {
     expect(res.status()).toBeLessThan(300);
     await expect(page).toHaveURL(/\/logout$/);
 
-    // /api/me 가로채기 해제 후 보호 화면 재접근
-    await page.unroute('**/api/me');
+    // 로그아웃 후 보호 화면 재접근
     await page.goto('/stores');
     await expect(page).toHaveURL(/\/login$/);
   });
