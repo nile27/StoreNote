@@ -62,7 +62,8 @@ test.describe('직원 추가·수정·삭제 화면 (03-1)', () => {
   test('10: "직원 추가" → 모달, 비면 저장 잠금, 시급 "10,500" 표시, 저장 → 목록에 "김민지"·"시급 10,500원"', async ({
     page,
   }) => {
-    await expect(page.getByText('직원별 주간 근무 · 시급')).toBeVisible();
+    // 직원 0명이면 빈 상태 카드, 버튼 "첫 직원 추가하기" (이름에 "직원 추가" 포함)
+    await expect(page.getByText('등록된 근무표가 없습니다')).toBeVisible();
     await page.getByRole('button', { name: '직원 추가' }).click();
 
     const dialog = page.getByRole('dialog', { name: '직원 추가' });
@@ -81,6 +82,7 @@ test.describe('직원 추가·수정·삭제 화면 (03-1)', () => {
     await save.click();
 
     await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByText('직원별 주간 근무 · 시급')).toBeVisible();
     await expect(staffCard(page).getByText('김민지', { exact: true })).toBeVisible();
     await expect(staffCard(page).getByText('시급 10,500원')).toBeVisible();
     await page.screenshot({ path: `${SHOT_DIR}/staff-list.png`, fullPage: true });

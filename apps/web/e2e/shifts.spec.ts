@@ -5,6 +5,7 @@ const SHOT_DIR = 'test-results/screens';
 const OVERLAP_MESSAGE = '이 직원은 그 시간에 이미 근무가 있어요.';
 const WEEKDAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
 
+// 오른쪽 직원 버튼 이름은 "김민지 주 N시간" 이라 이름으로 시작하는 정규식 사용
 // 실제 오늘(Asia/Seoul). 시간 고정 안 함
 function seoulToday(): { y: number; m: number; d: number } {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -132,14 +133,14 @@ test.describe('근무 추가·수정·삭제 화면 (03-2)', () => {
     await dialog.getByRole('button', { name: '저장', exact: true }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
 
-    await page.getByRole('button', { name: '김민지', exact: true }).click();
+    await page.getByRole('button', { name: /^김민지/ }).click();
     await expect(page.getByText('김민지 근무', { exact: true })).toBeVisible();
     // 월·수 두 줄에 같은 시간 버튼
     await expect(page.getByRole('button', { name: '17~21시', exact: true })).toHaveCount(2);
     await page.screenshot({ path: `${SHOT_DIR}/shift-list.png`, fullPage: true });
 
     // 다시 누르면 선택 해제
-    await page.getByRole('button', { name: '김민지', exact: true }).click();
+    await page.getByRole('button', { name: /^김민지/ }).click();
     await expect(page.getByText('김민지 근무', { exact: true })).toHaveCount(0);
   });
 
@@ -164,7 +165,7 @@ test.describe('근무 추가·수정·삭제 화면 (03-2)', () => {
   }) => {
     await apiAddShift(page, ids, ids.staffA, [1, 3], 17 * 60, 21 * 60);
     await page.reload();
-    await page.getByRole('button', { name: '김민지', exact: true }).click();
+    await page.getByRole('button', { name: /^김민지/ }).click();
     await expect(page.getByRole('button', { name: '17~21시', exact: true })).toHaveCount(2);
 
     // 월 줄이 먼저(월~일 순)
