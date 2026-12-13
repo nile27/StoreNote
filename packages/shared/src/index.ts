@@ -6,5 +6,11 @@ export type { StoreDetail, StoreInput, StoreSummary } from './types/store.js';
 export { validateStoreInput } from './validation/store.js';
 export type { StaffInput, StaffItem, StaffUpdateInput } from './types/staff.js';
 export { validateStaffInput } from './validation/staff.js';
-export type { ShiftInput, ShiftItem, ShiftUpdateInput } from './types/shift.js';
+export type {
+  ShiftInput,
+  ShiftItem,
+  ShiftUpdateInput,
+  WeeklySummary,
+  WeeklySummaryStaff,
+} from './types/shift.js';
 export { validateShiftInput } from './validation/shift.js';

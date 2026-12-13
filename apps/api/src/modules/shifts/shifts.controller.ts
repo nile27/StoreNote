@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import type { Store } from '@prisma/client';
 import { validateShiftInput } from '@gagenote/shared';
-import type { ShiftInput, ShiftItem } from '@gagenote/shared';
+import type { ShiftInput, ShiftItem, WeeklySummary } from '@gagenote/shared';
 import { CurrentStore } from '../../common/current-store.decorator.js';
 import { StoreOwnerGuard } from '../../common/store-owner.guard.js';
 import { todayInSeoul } from '../../common/today.js';
@@ -47,6 +47,11 @@ export class ShiftsController {
   @Get()
   list(@CurrentStore() store: Store): Promise<ShiftItem[]> {
     return this.shifts.list(store.id);
+  }
+
+  @Get('summary')
+  summary(@CurrentStore() store: Store): Promise<WeeklySummary> {
+    return this.shifts.summary(store.id);
   }
 
   @Post()

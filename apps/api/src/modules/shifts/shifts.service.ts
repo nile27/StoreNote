@@ -1,8 +1,9 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma, Shift } from '@prisma/client';
-import type { ShiftInput, ShiftItem } from '@gagenote/shared';
+import type { ShiftInput, ShiftItem, WeeklySummary } from '@gagenote/shared';
 import { PrismaService } from '../../common/prisma.service.js';
 import { todayInSeoul } from '../../common/today.js';
+import { summarizeWeek } from './weekly-summary.js';
 
 const VERSION_CONFLICT_MESSAGE = '다른 곳에서 먼저 바뀌었어요. 최신 내용으로 다시 불러왔어요.';
 const OVERLAP_MESSAGE = '이 직원은 그 시간에 이미 근무가 있어요.';
@@ -37,6 +38,20 @@ export class ShiftsService {
     });
     rows.sort((a, b) => weekdayOrder(a.weekday) - weekdayOrder(b.weekday) || a.startMinute - b.startMinute);
     return rows.map(toItem);
+  }
+
+  // 지금 반복 근무표 기준 주간 요약. 직원은 만든 순서, 계산은 summarizeWeek
+  async summary(storeId: string): Promise<WeeklySummary> {
+    const staff = await this.prisma.staff.findMany({
+      where: { storeId, endedOn: null },
+      orderBy: { createdAt: 'asc' },
+      select: { id: true, hourlyWage: true },
+    });
+    const shifts = await this.prisma.shift.findMany({
+      where: { effectiveTo: null, staff: { storeId, endedOn: null } },
+      select: { staffId: true, weekday: true, startMinute: true, endMinute: true },
+    });
+    return summarizeWeek(shifts, staff);
   }
 
   // 요일마다 한 줄, 하나라도 겹치면 전체 취소

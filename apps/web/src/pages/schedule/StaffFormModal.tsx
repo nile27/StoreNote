@@ -35,6 +35,11 @@ export function StaffFormModal({
   // 이름·시급이 틀리면 저장 잠금 (서버도 같은 함수로 검사)
   const result = validateStaffInput({ name, hourlyWage: wage ? Number(wage) : undefined })
 
+  // 입력이 있는 칸의 검사 문구만 표시 (빈 칸은 저장 잠금만)
+  const hint = result.ok
+    ? null
+    : (result.errors.find((e) => (e.field === 'name' ? name : wage) !== '')?.message ?? null)
+
   const onError = (e: unknown) => setError((e as ApiError).message ?? '잠시 후 다시 시도해 주세요.')
 
   // 409 면 최신 목록에서 같은 id 의 version 만 가져옴, 입력값 유지
@@ -91,6 +96,7 @@ export function StaffFormModal({
         value={formatWage(wage)}
         onChange={(e) => setWage(e.target.value.replace(/\D/g, '').slice(0, 7))}
       />
+      {hint && <p className="mt-2 text-caption text-danger-strong">{hint}</p>}
       {error && <p className="mt-2 text-caption text-danger-strong">{error}</p>}
       <div className="mt-4 flex items-center justify-between">
         {staff ? (

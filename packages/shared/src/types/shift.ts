@@ -27,3 +27,18 @@ export type ShiftUpdateInput = {
   effectiveFrom: string
   version: number
 }
+
+// 주간 요약 (REQ-SCH-01-06~08). cells 는 [월~일][10~21시] 인원, 직원 cells 는 그 직원 근무 칸
+export type WeeklySummaryStaff = {
+  staffId: string
+  weeklyMinutes: number
+  weeklyPay: number
+  cells: boolean[][]
+}
+
+export type WeeklySummary = {
+  cells: number[][]
+  staff: WeeklySummaryStaff[]
+  totalMinutes: number
+  totalPay: number
+}

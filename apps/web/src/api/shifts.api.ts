@@ -1,8 +1,12 @@
-import type { ShiftInput, ShiftItem, ShiftUpdateInput } from '@gagenote/shared'
+import type { ShiftInput, ShiftItem, ShiftUpdateInput, WeeklySummary } from '@gagenote/shared'
 import { request } from './client'
 
 export function getShifts(storeId: string) {
   return request<ShiftItem[]>(`/stores/${storeId}/shifts`)
+}
+
+export function getWeeklySummary(storeId: string) {
+  return request<WeeklySummary>(`/stores/${storeId}/shifts/summary`)
 }
 
 export function createShifts(storeId: string, input: ShiftInput) {

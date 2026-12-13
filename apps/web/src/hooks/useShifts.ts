@@ -1,10 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ShiftInput, ShiftUpdateInput } from '@gagenote/shared'
-import { createShifts, deleteShift, getShifts, updateShift } from '../api/shifts.api'
+import { createShifts, deleteShift, getShifts, getWeeklySummary, updateShift } from '../api/shifts.api'
 
 // 근무 목록 ['stores', storeId, 'shifts']
 export function useShifts(storeId: string) {
   return useQuery({ queryKey: ['stores', storeId, 'shifts'], queryFn: () => getShifts(storeId) })
+}
+
+// 주간 요약 ['stores', storeId, 'shifts', 'summary']
+export function useWeeklySummary(storeId: string) {
+  return useQuery({ queryKey: ['stores', storeId, 'shifts', 'summary'], queryFn: () => getWeeklySummary(storeId) })
 }
 
 // 성공 시 근무 목록과 오늘 근무 수(['stores']) 갱신
