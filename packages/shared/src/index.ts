@@ -2,3 +2,5 @@
 export type { ApiError } from './types/api-error.js';
 export type { Me } from './types/me.js';
 export type { ValidationError, ValidationResult } from './validation/result.js';
+export type { StoreDetail, StoreInput, StoreSummary } from './types/store.js';
+export { validateStoreInput } from './validation/store.js';
