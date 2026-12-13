@@ -37,6 +37,7 @@ REST API 50개. 매장 안의 요청은 모두 `/api/stores/:storeId/...` 아래
 | GET | …/shifts?weekStart= | 요일 × 시간대 인원, 직원별 근무, 주 합계 | REQ-SCH-01-06\~08 | SCH-02, SCH-03 |
 | POST | …/shifts | {staffId, weekdays\[\], startMinute, endMinute, effectiveFrom} → 요일마다 한 줄. 겹치면 409 | REQ-SCH-01-04 | MOD-SCH-01 |
 | PATCH | …/shifts/:id | 기존 줄 닫고 새 줄 (트랜잭션) | REQ-SCH-01-05 | MOD-SCH-06 |
+| GET | …/shifts | 지금 적용 중·예정 근무 목록 (effectiveTo 없음, 삭제된 직원 제외) | REQ-SCH-01-05 | SCH-03 |
 | DELETE | …/shifts/:id | effectiveTo = 오늘 (지난 기록 유지) | REQ-SCH-01-05 | MOD-SCH-06 |
 | GET | …/schedule/dashboard?weekStart= | 인건비 카드, 요일 카드 7개, 이번 달 급여 표 | REQ-SCH-04-01, 02, 04 | SCH-01 |
 | GET | …/schedule/days/:date | 그날 사람별 근무와 특이사항 | REQ-SCH-04-03 | MOD-SCH-08 |
