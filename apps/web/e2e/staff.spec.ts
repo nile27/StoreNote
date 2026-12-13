@@ -30,6 +30,11 @@ async function addStaff(page: Page, name: string, wage: string): Promise<void> {
   await expect(page.getByRole('dialog')).toHaveCount(0);
 }
 
+// "직원별 주간 근무 · 시급" 카드 (정시 스케줄표 카드에도 직원 이름이 있어 범위 한정)
+function staffCard(page: Page) {
+  return page.locator('section').filter({ has: page.getByRole('heading', { name: '직원별 주간 근무 · 시급' }) });
+}
+
 test.describe.configure({ mode: 'serial' });
 
 test.describe('직원 추가·수정·삭제 화면 (03-1)', () => {
@@ -76,8 +81,8 @@ test.describe('직원 추가·수정·삭제 화면 (03-1)', () => {
     await save.click();
 
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(page.getByText('김민지', { exact: true })).toBeVisible();
-    await expect(page.getByText('시급 10,500원')).toBeVisible();
+    await expect(staffCard(page).getByText('김민지', { exact: true })).toBeVisible();
+    await expect(staffCard(page).getByText('시급 10,500원')).toBeVisible();
     await page.screenshot({ path: `${SHOT_DIR}/staff-list.png`, fullPage: true });
   });
 
@@ -96,8 +101,8 @@ test.describe('직원 추가·수정·삭제 화면 (03-1)', () => {
     await dialog.getByRole('button', { name: '저장', exact: true }).click();
 
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(page.getByText('시급 11,000원')).toBeVisible();
-    await expect(page.getByText('시급 10,500원')).toHaveCount(0);
+    await expect(staffCard(page).getByText('시급 11,000원')).toBeVisible();
+    await expect(staffCard(page).getByText('시급 10,500원')).toHaveCount(0);
   });
 
   test('12: "수정" → "삭제" → 확인창 없이 닫히고 목록에서 사라짐', async ({ page }) => {
@@ -107,7 +112,7 @@ test.describe('직원 추가·수정·삭제 화면 (03-1)', () => {
     await page.getByRole('dialog', { name: '직원 수정' }).getByRole('button', { name: '삭제', exact: true }).click();
 
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(page.getByText('김민지', { exact: true })).toHaveCount(0);
+    await expect(staffCard(page).getByText('김민지', { exact: true })).toHaveCount(0);
   });
 
   test('13: 수정 모달 저장 409 → 안내 문구 → 같은 모달에서 다시 저장 → 최신 version 으로 성공', async ({ page }) => {
@@ -132,6 +137,6 @@ test.describe('직원 추가·수정·삭제 화면 (03-1)', () => {
 
     await dialog.getByRole('button', { name: '저장', exact: true }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(page.getByText('시급 11,000원')).toBeVisible();
+    await expect(staffCard(page).getByText('시급 11,000원')).toBeVisible();
   });
 });
