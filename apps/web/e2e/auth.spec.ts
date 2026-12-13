@@ -60,9 +60,12 @@ test.describe('로그인·로그아웃 화면 (02-1)', () => {
     await expect(page).toHaveURL(/\/login$/);
   });
 
-  test('11-b: / 접근 시 /login 으로 이동', async ({ page }) => {
+  test('11-b: / 접근 시 랜딩 표시', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveURL(/\/login$/);
+    await expect(page).toHaveURL(/\/$/);
+    await expect(
+      page.getByText('단톡방과 수첩에 흩어진 가게 일, 한곳에서 정리해요', { exact: true }),
+    ).toBeVisible();
   });
 
   test('12: 상단 메뉴 로그아웃 → 실제 POST /api/auth/logout 후 /logout 이동', async ({ page }) => {
@@ -85,7 +88,7 @@ test.describe('로그인·로그아웃 화면 (02-1)', () => {
     await expect(page).toHaveURL(/\/login$/);
   });
 
-  test('13: /logout 화면 문구, 다시 로그인 → /login, 첫 화면으로 → / → /login', async ({ page }) => {
+  test('13: /logout 화면 문구, 다시 로그인 → /login, 첫 화면으로 → / 랜딩', async ({ page }) => {
     await page.goto('/logout');
 
     await expect(page.getByText('로그아웃했어요')).toBeVisible();
@@ -97,6 +100,9 @@ test.describe('로그인·로그아웃 화면 (02-1)', () => {
 
     await page.goto('/logout');
     await page.getByText('첫 화면으로', { exact: true }).click();
-    await expect(page).toHaveURL(/\/login$/);
+    await expect(page).toHaveURL(/\/$/);
+    await expect(
+      page.getByText('단톡방과 수첩에 흩어진 가게 일, 한곳에서 정리해요', { exact: true }),
+    ).toBeVisible();
   });
 });
