@@ -17,7 +17,7 @@
 - [x] 2-1 구글 로그인, 세션, /api/me, 로그아웃, 공통 오류 필터, 웹 라우터 — REQ-ACC-01-01, 03, 04 / AUTH-02, 03, 04 — `specs/02-1-google-login.md` — PR #2, #3
 - [~] 2-2 테스트 계정 로그인 (개발·테스트 전용) — AUTH-02 — `specs/02-2-test-login.md` — `feat/2-login-stores`
 - [~] 2-3 매장 목록·추가·이름 바꾸기·삭제, 매장 소유 가드, 매장 바꾸기 — REQ-STO-01-01~06 / STO-01~03, MOD-STO-01~03, CMP-01 — `specs/02-3-stores.md` — `feat/2-login-stores`
-- [ ] 2-4 랜딩 — REQ-ACC-01-05 / AUTH-01 — `specs/02-4-landing.md`
+- [~] 2-4 랜딩 — REQ-ACC-01-05 / AUTH-01 — `specs/02-4-landing.md` — `feat/2-login-stores`
 
 ## 3. 직원·정시 스케줄표
 
