@@ -28,7 +28,7 @@ test.describe('랜딩 화면 (02-4, AUTH-01)', () => {
     await expect(page.getByText('구글이나 카카오로 로그인하고 매장을 만들어요')).toBeVisible();
     await expect(page.getByText('직원과 근무표, 재고 품목, 고정비를 한 번 등록해요')).toBeVisible();
     await expect(
-      page.getByText('매일 매출과 남은 재고만 적으면 순수익과 구매 목록이 나와요'),
+      page.getByText('매일 매출과 남은 재고만 적으면 순수익과 구매 목록이 나와요', { exact: true }),
     ).toBeVisible();
   });
 
