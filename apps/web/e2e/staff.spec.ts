@@ -109,4 +109,29 @@ test.describe('직원 추가·수정·삭제 화면 (03-1)', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByText('김민지', { exact: true })).toHaveCount(0);
   });
+
+  test('13: 수정 모달 저장 409 → 안내 문구 → 같은 모달에서 다시 저장 → 최신 version 으로 성공', async ({ page }) => {
+    await addStaff(page, '김민지', '10500');
+    const storeId = page.url().match(/\/stores\/([0-9a-f-]+)\//)![1];
+
+    await page.getByRole('button', { name: '수정', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: '직원 수정' });
+    await expect(dialog).toBeVisible();
+
+    // 모달이 열려 있는 사이 다른 곳에서 먼저 수정 (version 1 → 2)
+    const list = await page.request.get(`/api/stores/${storeId}/staff`);
+    const staff: { id: string; version: number }[] = await list.json();
+    const patched = await page.request.patch(`/api/stores/${storeId}/staff/${staff[0].id}`, {
+      data: { name: '김민지', hourlyWage: 10800, version: staff[0].version },
+    });
+    expect(patched.status()).toBe(200);
+
+    await dialog.getByLabel('시급 (원)').fill('11000');
+    await dialog.getByRole('button', { name: '저장', exact: true }).click();
+    await expect(dialog.getByText('다른 곳에서 먼저 바뀌었어요. 최신 내용으로 다시 불러왔어요.')).toBeVisible();
+
+    await dialog.getByRole('button', { name: '저장', exact: true }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByText('시급 11,000원')).toBeVisible();
+  });
 });
