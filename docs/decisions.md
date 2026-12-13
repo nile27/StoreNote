@@ -22,3 +22,7 @@
 | 2026-12-13 | - | PR 은 로드맵 단계마다 하나 (단계 브랜치에 기능별 커밋) | 사용자 결정, 작업마다 PR 이면 머지 대기로 진행 멈춤 | 낮음 |
 | 2026-12-13 | - | 커밋 메시지는 제목 한 줄, 상세는 PR 본문 | 사용자 결정 | 낮음 |
 | 2026-12-13 | 2-2 | reviewer 권장 4건(허용 목록 방식 차단, 테스트 보강 등) 미반영, 운영 배포 시 `NODE_ENV=production`·`ENABLE_TEST_LOGIN` 미설정 확인을 배포 작업에 포함 | 명세대로 이중 차단 충분, 변경 최소 | 낮음 |
+| 2026-12-13 | 2-3 | `@gagenote/shared` 는 tsc 로 dist 빌드, api·web 모두 dist 사용 (prepare 로 설치 시 빌드). devDependencies 에 typescript·vitest | 사용자 승인, zod 대신 직접 작성 유지, api(Node) 가 .ts 를 못 읽음 | 중간 |
+| 2026-12-13 | 2-3 | Store 는 version 없이 이름 바꾸기 덮어씀 (409 규칙 예외) | 사용자 승인, ERD 정본에 version 없음, 사장님 혼자 쓰는 값 | 낮음 |
+| 2026-12-13 | 2-3 | STO-02 매장 0개는 이미지대로 빈 상태 카드만 (제목·추가 버튼 없음) | 사용자 승인 | 낮음 |
+| 2026-12-13 | 2-3 | PATCH /api/stores/:storeId 본문에 category 포함 (docs/09 는 {name}) | MOD-STO-03 이미지에 업종 칸 있음, 화면 기준 | 낮음 |

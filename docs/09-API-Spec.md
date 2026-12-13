@@ -22,7 +22,7 @@ REST API 50개. 매장 안의 요청은 모두 `/api/stores/:storeId/...` 아래
 | GET | /api/me | 로그인한 사장님 (없으면 401) | REQ-ACC-01 | 전 화면 |
 | GET | /api/stores | 내 매장 목록 + 오늘 근무 인원, 구매 필요 수 | REQ-STO-01-01 | STO-01 |
 | POST | /api/stores | 매장 추가 {name, category?} | REQ-STO-01-02 | MOD-STO-01 |
-| PATCH | /api/stores/:storeId | 이름 바꾸기 {name} | REQ-STO-01-03 | MOD-STO-03 |
+| PATCH | /api/stores/:storeId | 이름 바꾸기 {name, category?} | REQ-STO-01-03 | MOD-STO-03 |
 | DELETE | /api/stores/:storeId | 매장과 아래 데이터 삭제 | REQ-STO-01-04 | MOD-STO-02 |
 | GET | …/home?date= | 홈 요약 한 번에 | REQ-HOM-01-01 | HOM-01 |
 
