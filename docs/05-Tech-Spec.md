@@ -132,6 +132,7 @@ gagenote/
 | KAKAO\_REST\_API\_KEY | 카카오 OAuth client\_id |
 | KAKAO\_CLIENT\_SECRET | 카카오에서 켜 경우만 |
 | KAKAO\_REDIRECT\_URI | 위 리다이렉트 URI와 같은 값 |
+| ENABLE\_TEST\_LOGIN | `1` 이면 테스트 계정 로그인 허용 (운영에서는 무시) |
 
 함께 보낸 파일: `CLAUDE.md`(작업 규칙 초안), `schema.prisma`(데이터 모델 초안), `.env.example`, `docker-compose.yml`. 저장소 생성 후 그대로 배치. 커밋·파일·이름 컨벤션은 README.md.
 

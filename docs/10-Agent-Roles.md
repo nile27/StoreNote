@@ -7,7 +7,7 @@
 | 역할 | 누구 | 하는 일 | 못 하는 것 (훅으로 차단) |
 |---|---|---|---|
 | 사람 (임민규) | 개발자 | 기획, 승인 필요 항목 결정, 커밋·push 허락, PR 머지 | |
-| 관리자 | Claude Code 메인 세션 (Opus) | 다음 작업 선택, 명세 작성, 에이전트 지휘, 범위 검사 후 커밋, 최종 검증 | main push, PR 머지, `.env` 읽기 |
+| 관리자 | Claude Code 메인 세션 (Opus) | 다음 작업 선택, 명세 작성, 에이전트 지휘, 범위 검사 후 커밋, 최종 검증 | main·dev push, PR 머지, `.env` 읽기 |
 | tester | 서브에이전트 (Sonnet) | 명세 → 실패하는 테스트(red), 수정 후 재실행 | 구현 파일 수정, 커밋 |
 | implementer | 서브에이전트 (Sonnet) | red → green 구현 | 테스트·의존성·마이그레이션 수정, 커밋 |
 | reviewer | 서브에이전트 (Sonnet) | 변경 검토, 코드 설명, 면접 질문 제시 | 모든 파일 쓰기, 커밋 |
@@ -37,12 +37,12 @@ roadmap.md 다음 작업
 
 | 장치 | 위치 | 막는 것 |
 |---|---|---|
-| `guard-bash.sh` | 전체 | `.env` 출력, main 으로 push |
+| `guard-bash.sh` | 전체 | `.env` 출력, main·dev 로 push |
 | `guard-paths.sh` | tester, implementer | 역할 밖 파일 수정, `.claude/`·`.github/`·`.env` 수정 |
 | `guard-agent-bash.sh` | 서브에이전트 | commit, push, merge, rebase, reset, tag |
 | `check-scope.sh` | 관리자 커밋 전 | red/green 커밋 범위 위반 |
 | `settings.json` deny·ask | 전체 | force push, PR 머지 차단 / 커밋·push 허락 요청 |
-| GitHub 규칙 | 원격 | main 직접 push, CI 실패 머지 |
+| GitHub 규칙 | 원격 | main·dev 직접 push, CI 실패 머지 |
 
 ## 4. 자율과 승인의 경계
 

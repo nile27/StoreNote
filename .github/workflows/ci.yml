@@ -1,12 +1,12 @@
 # PR·push 마다 린트, 빌드(타입 검사), 테스트 실행
-# 이 잡(check)을 main 브랜치 보호 규칙의 필수 체크로 지정 → 실패 시 머지 불가
+# 이 잡(check)을 main·dev 브랜치 보호 규칙의 필수 체크로 지정 → 실패 시 머지 불가
 name: ci
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, dev]
   push:
-    branches: [main]
+    branches: [main, dev]
 
 concurrency:
   group: ci-${{ github.ref }}
