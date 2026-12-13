@@ -39,9 +39,24 @@ export class AuthService {
       update: { email: info.email, name: info.name },
     });
 
+    return this.createSession(owner.id);
+  }
+
+  // 테스트 사장님 upsert → Session 생성 (개발·테스트 전용)
+  async loginAsTestOwner() {
+    const owner = await this.prisma.owner.upsert({
+      where: { provider_providerUserId: { provider: 'GOOGLE', providerUserId: 'test-owner' } },
+      create: { provider: 'GOOGLE', providerUserId: 'test-owner', email: null, name: '테스트 사장님' },
+      update: {},
+    });
+    const { sid } = await this.createSession(owner.id);
+    return { sid, owner };
+  }
+
+  private async createSession(ownerId: string): Promise<{ sid: string; expiresAt: Date }> {
     const sid = randomBytes(32).toString('hex');
     const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
-    await this.prisma.session.create({ data: { id: sid, ownerId: owner.id, expiresAt } });
+    await this.prisma.session.create({ data: { id: sid, ownerId, expiresAt } });
     return { sid, expiresAt };
   }
 

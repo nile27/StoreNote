@@ -8,3 +8,7 @@ export function getMe() {
 export function logout() {
   return request<{ ok: boolean }>('/auth/logout', { method: 'POST' })
 }
+
+export function testLogin() {
+  return request<Me>('/auth/test-login', { method: 'POST' })
+}

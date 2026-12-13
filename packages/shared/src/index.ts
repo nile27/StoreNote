@@ -1,3 +1,6 @@
-// 지금은 타입만 export. 값(검증 규칙 등) 추가 시 빌드 방식 결정 필요
+// 타입과 입력 검사 함수. tsc 로 dist 빌드 (pnpm install 시 prepare 로 자동 빌드)
 export type { ApiError } from './types/api-error.js';
 export type { Me } from './types/me.js';
+export type { ValidationError, ValidationResult } from './validation/result.js';
+export type { StoreDetail, StoreInput, StoreSummary } from './types/store.js';
+export { validateStoreInput } from './validation/store.js';

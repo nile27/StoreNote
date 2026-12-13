@@ -12,7 +12,7 @@ pnpm workspaces 모노레포. 루트에는 `docker-compose.yml`(PostgreSQL), `.e
 
 - **NestJS 12는 ESM 전용:** 상대 경로 import 는 `.js` 로 끝냄, `__dirname` 대신 `import.meta.dirname`, 테스트는 Vitest(`vi.fn()`).
 - **Prisma 는 6.19.3 고정:** 7 이상은 스키마의 `url`·generator 방식이 달라 현재 `schema.prisma` 와 맞지 않음. 올릴 때는 먼저 질문.
-- **공유 패키지:** `@gagenote/shared` 는 지금 타입만 export. 값 추가 시 빌드 방식 결정 필요.
+- **공유 패키지:** `@gagenote/shared` 는 tsc 로 `dist` 빌드 후 사용 (api·web 모두 `dist` 를 읽음). `pnpm install` 때 prepare 로 자동 빌드, shared 수정 후에는 `pnpm --filter @gagenote/shared build`. 검사 함수 단위 테스트는 shared 안 `*.test.ts`.
 
 ## 기준 문서
 
@@ -61,7 +61,7 @@ pnpm --filter web test:e2e               # Playwright (api·web 자동 실행, D
   - 화면에 보이는 문구(버튼, 안내, 모달 문장)는 예외. 화면설계서 문구 그대로 사용.
 - **비밀값:** `.env*` 파일의 값은 읽기·출력 금지. 변수 이름만 취급.
 - **의존성 추가:** 먼저 질문 후 추가.
-- **git:** 기능 브랜치 → `dev` → `main`. main·dev 직접 커밋·push 금지. 기능마다 dev 에서 브랜치, PR 은 dev 대상(`gh pr create --base dev`), 머지는 사람이 직접.
+- **git:** 기능 브랜치 → `dev` → `main`. main·dev 직접 커밋·push 금지. 로드맵 단계(1~7)마다 dev 에서 브랜치 하나, 작업은 그 브랜치에 기능별 커밋, 단계가 끝나면 dev 대상 PR 하나(`gh pr create --base dev`). 머지는 사람이 직접.
   - dev → main PR 은 로드맵 단계(1~7)가 끝날 때 한 번
   - 커밋·push·PR 생성은 매번 사용자 허락 후 실행 (`.claude/settings.json` 의 ask 규칙). 허락 요청 시 커밋 메시지·대상 브랜치·포함 파일 목록 먼저 제시
   - main·dev 로의 push 는 훅에서 차단, GitHub 브랜치 보호에서 한 번 더 차단

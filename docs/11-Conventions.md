@@ -29,7 +29,7 @@
 
 - **scope:** `web`, `api`, `db`, `shared` 또는 기능 이름(`auth`, `stores`, `staff`, `shifts`, `inventory`, `finance`, `schedules`). 여러 곳이면 생략
 - **요약:** 한국어 개조식, 50자 이내, 끝에 마침표 없음
-- **본문:** 무엇을·왜 위주, `-` 목록
+- **본문:** 없음. 제목 한 줄과 `Co-Authored-By` 서명만. 무엇을·왜는 PR 본문에 작성
 - **관련:** 요구사항 ID(`REQ-…`), 화면 ID(`INV-04`, `MOD-…`) 기재. 없으면 생략
 - 커밋 하나에 목적 하나. 버그 수정은 ① 재현 테스트 커밋 ② 수정 커밋으로 분리
 
@@ -53,7 +53,7 @@ fix(finance): 고정비 매주 반복 시 월 합계 계산 수정
 
 - **브랜치:** `<type>/<짧은-설명>` 케밥 케이스, 영어. 예: `feat/inventory-inline-add`, `fix/fixed-cost-weekly-sum`
 - **흐름:** 기능 브랜치 → `dev` → `main`
-  - 기능 브랜치는 `dev` 에서 분기, PR 은 `dev` 대상. 다른 PR 위에 쌓지 않음
+  - 로드맵 단계마다 브랜치 하나를 `dev` 에서 분기 (예: `feat/2-login-stores`). 단계 안의 작업은 기능별 커밋으로 쌓고, 단계가 끝나면 `dev` 대상 PR 하나. 다른 PR 위에 쌓지 않음
   - `dev` → `main` PR 은 로드맵 단계(1~7)가 끝날 때 한 번. 제목 `release: <단계 이름>` (예: `release: 2. 로그인·매장`), 본문에 포함된 작업 번호·PR 목록
   - main·dev 직접 커밋·push 금지, 머지는 사람이 직접
 - **PR 제목:** 커밋 요약과 같은 형식. 예: `feat(inventory): 재고 줄 안에서 품목 추가`
