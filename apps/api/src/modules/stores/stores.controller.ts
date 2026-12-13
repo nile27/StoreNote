@@ -17,7 +17,7 @@ import { CurrentStore } from '../../common/current-store.decorator.js';
 import { StoreOwnerGuard } from '../../common/store-owner.guard.js';
 import { CurrentOwner } from '../auth/current-owner.decorator.js';
 import { SessionGuard } from '../auth/session.guard.js';
-import { StoresService } from './stores.service.js';
+import { StoresService, toDetail } from './stores.service.js';
 
 // 입력 검사 실패 시 400 (첫 오류 message)
 function parseInput(body: unknown): { name: string; category: string | null } {
@@ -44,19 +44,23 @@ export class StoresController {
   @Get(':storeId')
   @UseGuards(StoreOwnerGuard)
   get(@CurrentStore() store: Store): StoreDetail {
-    return this.stores.toDetail(store);
+    return toDetail(store);
   }
 
   @Patch(':storeId')
   @UseGuards(StoreOwnerGuard)
-  update(@Param('storeId') storeId: string, @Body() body: unknown): Promise<StoreDetail> {
-    return this.stores.update(storeId, parseInput(body));
+  update(
+    @CurrentOwner() owner: Owner,
+    @Param('storeId') storeId: string,
+    @Body() body: unknown,
+  ): Promise<StoreDetail> {
+    return this.stores.update(owner.id, storeId, parseInput(body));
   }
 
   @Delete(':storeId')
   @HttpCode(204)
   @UseGuards(StoreOwnerGuard)
-  async remove(@Param('storeId') storeId: string): Promise<void> {
-    await this.stores.remove(storeId);
+  async remove(@CurrentOwner() owner: Owner, @Param('storeId') storeId: string): Promise<void> {
+    await this.stores.remove(owner.id, storeId);
   }
 }

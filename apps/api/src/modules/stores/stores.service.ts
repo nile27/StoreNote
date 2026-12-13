@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Store } from '@prisma/client';
 import type { StoreDetail, StoreSummary } from '@gagenote/shared';
 import { PrismaService } from '../../common/prisma.service.js';
@@ -6,7 +6,7 @@ import { todayInSeoul } from '../../common/today.js';
 
 type StoreInputValue = { name: string; category: string | null };
 
-const toDetail = (s: Store): StoreDetail => ({ id: s.id, name: s.name, category: s.category });
+export const toDetail = (s: Store): StoreDetail => ({ id: s.id, name: s.name, category: s.category });
 
 @Injectable()
 export class StoresService {
@@ -23,15 +23,17 @@ export class StoresService {
     return this.summarize(store);
   }
 
-  async update(storeId: string, input: StoreInputValue): Promise<StoreDetail> {
-    return toDetail(await this.prisma.store.update({ where: { id: storeId }, data: input }));
+  // 가드 통과 뒤 다른 요청이 먼저 지운 경우 404 (id + ownerId 조건 일괄 처리)
+  async update(ownerId: string, storeId: string, input: StoreInputValue): Promise<StoreDetail> {
+    const { count } = await this.prisma.store.updateMany({ where: { id: storeId, ownerId }, data: input });
+    if (count === 0) throw new NotFoundException();
+    return { id: storeId, ...input };
   }
 
-  async remove(storeId: string): Promise<void> {
-    await this.prisma.store.delete({ where: { id: storeId } });
+  async remove(ownerId: string, storeId: string): Promise<void> {
+    const { count } = await this.prisma.store.deleteMany({ where: { id: storeId, ownerId } });
+    if (count === 0) throw new NotFoundException();
   }
-
-  toDetail = toDetail;
 
   // 오늘 근무 직원 수, 구매 필요 품목 수 (서버 계산)
   private async summarize(store: Store): Promise<StoreSummary> {
