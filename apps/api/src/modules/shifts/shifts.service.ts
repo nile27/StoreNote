@@ -138,7 +138,7 @@ export class ShiftsService {
     from: Date,
     excludeId?: string,
   ): Promise<void> {
-    const hit = await tx.shift.findFirst({
+    const candidates = await tx.shift.findMany({
       where: {
         staffId,
         weekday,
@@ -147,8 +147,10 @@ export class ShiftsService {
         endMinute: { gt: startMinute },
         OR: [{ effectiveTo: null }, { effectiveTo: { gt: from } }],
       },
-      select: { id: true },
+      select: { id: true, effectiveFrom: true, effectiveTo: true },
     });
+    // 길이 0 줄(effectiveTo = effectiveFrom)은 적용되는 날이 없어 제외. Prisma 는 컬럼끼리 비교 불가
+    const hit = candidates.some((c) => c.effectiveTo === null || c.effectiveTo > c.effectiveFrom);
     if (hit) throw new ConflictException(OVERLAP_MESSAGE);
   }
 }
