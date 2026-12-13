@@ -337,6 +337,66 @@ describe('근무 API (e2e)', () => {
     });
   });
 
+  // 길이 0 닫힌 줄(effectiveTo = effectiveFrom)은 적용되는 날이 없어 겹침 아님
+  describe('4-1. 길이 0 닫힌 줄은 겹침 검사 제외', () => {
+    it('내일 시작 월 10~15시 POST → DELETE 204 → 같은 시간 오늘부터 POST 201', async () => {
+      const s = await mkStaff(storeA, '김민지');
+      const created = await post(storeA, {
+        staffId: s.id,
+        weekdays: [MON],
+        startMinute: 600,
+        endMinute: 900,
+        effectiveFrom: TOMORROW,
+      }).expect(201);
+      await del(storeA, created.body[0].id).expect(204);
+
+      await post(storeA, {
+        staffId: s.id,
+        weekdays: [MON],
+        startMinute: 600,
+        endMinute: 900,
+        effectiveFrom: TODAY,
+      }).expect(201);
+
+      expect(await shiftCount(storeA)).toBe(2);
+    });
+
+    it('다음 주 월요일 시작 줄을 오늘부터로 PATCH(기존 줄 길이 0) 200, 새 줄 DELETE 뒤 같은 시간 오늘부터 POST 201', async () => {
+      const s = await mkStaff(storeA, '김민지');
+      const created = await post(storeA, {
+        staffId: s.id,
+        weekdays: [MON],
+        startMinute: 600,
+        endMinute: 900,
+        effectiveFrom: NEXT_MONDAY,
+      }).expect(201);
+      const old = created.body[0];
+
+      const patched = await patch(storeA, old.id, {
+        staffId: s.id,
+        weekday: MON,
+        startMinute: 600,
+        endMinute: 900,
+        effectiveFrom: TODAY,
+        version: old.version,
+      }).expect(200);
+      const closed = await prisma.shift.findUnique({ where: { id: old.id } });
+      expect(iso(closed?.effectiveTo)).toBe(NEXT_MONDAY);
+      expect(iso(closed?.effectiveFrom)).toBe(NEXT_MONDAY);
+
+      await del(storeA, patched.body.id).expect(204);
+      await post(storeA, {
+        staffId: s.id,
+        weekdays: [MON],
+        startMinute: 600,
+        endMinute: 900,
+        effectiveFrom: TODAY,
+      }).expect(201);
+
+      expect(await shiftCount(storeA)).toBe(3);
+    });
+  });
+
   // 성공 기준 5
   it('5. GET: 지금 줄만(닫힌 줄 제외), 삭제된 직원 근무 제외, 내 매장만, weekday → startMinute 순', async () => {
     const s = await mkStaff(storeA, '김민지');
