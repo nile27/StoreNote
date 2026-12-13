@@ -5,6 +5,8 @@ const isCI = !!process.env.CI;
 export default defineConfig({
   testDir: './e2e',
   retries: isCI ? 1 : 0,
+  // 병렬 워커의 첫 화면 레이아웃(폰트 초기화)이 1~12초 걸리는 경우가 있어 기본 5초보다 늘림
+  expect: { timeout: 20000 },
   reporter: isCI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: 'http://localhost:5173',
