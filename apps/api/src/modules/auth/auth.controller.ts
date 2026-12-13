@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, NotFoundException, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import type { Owner } from '@prisma/client';
 import type { Me } from '@gagenote/shared';
@@ -45,13 +45,7 @@ export class AuthController {
 
     try {
       const { sid } = await this.auth.loginWithGoogle(code);
-      res.cookie('sid', sid, {
-        httpOnly: true,
-        sameSite: 'lax',
-        path: '/',
-        secure: isProd(),
-        maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000,
-      });
+      this.setSidCookie(res, sid);
       res.redirect(302, `${webOrigin}/stores`);
     } catch {
       // Google 오류 내용은 노출하지 않음
@@ -59,10 +53,34 @@ export class AuthController {
     }
   }
 
+  // 개발·테스트 전용. 호출 시점에 env 확인, 아니면 404
+  @Post('auth/test-login')
+  @HttpCode(200)
+  async testLogin(@Res({ passthrough: true }) res: Response): Promise<Me> {
+    if (process.env.ENABLE_TEST_LOGIN !== '1' || isProd()) throw new NotFoundException();
+    const { sid, owner } = await this.auth.loginAsTestOwner();
+    this.setSidCookie(res, sid);
+    return this.toMe(owner);
+  }
+
   @Get('me')
   @UseGuards(SessionGuard)
   me(@CurrentOwner() owner: Owner): Me {
+    return this.toMe(owner);
+  }
+
+  private toMe(owner: Owner): Me {
     return { id: owner.id, name: owner.name, email: owner.email, provider: owner.provider };
+  }
+
+  private setSidCookie(res: Response, sid: string) {
+    res.cookie('sid', sid, {
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+      secure: isProd(),
+      maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000,
+    });
   }
 
   @Post('auth/logout')
