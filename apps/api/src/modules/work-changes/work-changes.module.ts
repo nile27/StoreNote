@@ -7,5 +7,6 @@ import { WorkChangesService } from './work-changes.service.js';
   imports: [AuthModule],
   controllers: [WorkChangesController],
   providers: [WorkChangesService],
+  exports: [WorkChangesService],
 })
 export class WorkChangesModule {}

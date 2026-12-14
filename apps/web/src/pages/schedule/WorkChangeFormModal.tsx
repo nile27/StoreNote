@@ -23,17 +23,20 @@ export function WorkChangeFormModal({
   staff,
   summary,
   item,
+  initialDate,
   onClose,
 }: {
   storeId: string
   staff: StaffItem[]
   summary: WeeklySummary
   item?: WorkChangeItem
+  // 추가 모달의 날짜 기본값 (하루 스케줄에서 열 때 그날)
+  initialDate?: string
   onClose: () => void
 }) {
   const today = seoulToday()
   const [staffId, setStaffId] = useState(item?.staffId ?? staff[0]?.id ?? '')
-  const [workDate, setWorkDate] = useState(item?.workDate ?? today)
+  const [workDate, setWorkDate] = useState(item?.workDate ?? initialDate ?? today)
   const [delta, setDelta] = useState(item?.minutesDelta ?? 0)
   const [memo, setMemo] = useState(item?.memo ?? '')
   const [error, setError] = useState<string | null>(null)

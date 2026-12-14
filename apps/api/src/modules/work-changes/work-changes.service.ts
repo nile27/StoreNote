@@ -24,9 +24,14 @@ export class WorkChangesService {
   // 그 달 기록, 퇴사 직원 포함. workDate → createdAt 순
   async list(storeId: string, month: string): Promise<WorkChangeItem[]> {
     const from = toDate(`${month}-01`);
-    const to = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + 1, 1));
+    const to = new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + 1, 0));
+    return this.listBetween(storeId, from, to);
+  }
+
+  // from~to(포함) 기록, 퇴사 직원 포함. workDate → createdAt 순
+  async listBetween(storeId: string, from: Date, to: Date): Promise<WorkChangeItem[]> {
     const rows = await this.prisma.workChange.findMany({
-      where: { staff: { storeId }, workDate: { gte: from, lt: to } },
+      where: { staff: { storeId }, workDate: { gte: from, lte: to } },
       include: { staff: { select: { name: true, hourlyWage: true } } },
       orderBy: [{ workDate: 'asc' }, { createdAt: 'asc' }],
     });

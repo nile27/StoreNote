@@ -6,16 +6,10 @@ import { useStaff } from '../../hooks/useStaff'
 import { useWorkChanges } from '../../hooks/useWorkChanges'
 import { formatMonthDay, seoulToday } from '../../lib/date'
 import { formatHours, formatSignedHours, formatSignedWon } from './format'
+import { kindOf } from './note-kind'
 import { WorkChangeFormModal } from './WorkChangeFormModal'
 
 const ERROR_MESSAGE = '잠시 후 다시 시도해 주세요.'
-
-// 배지·시간 색: 결근 빨강, 시간 감소 노랑, 시간 추가 파랑
-function kindOf(item: WorkChangeItem): { label: string; badge: string; text: string } {
-  if (item.isAbsence) return { label: '결근', badge: 'bg-danger-soft text-danger-strong', text: 'text-danger-strong' }
-  if (item.minutesDelta < 0) return { label: '시간 감소', badge: 'bg-warning-soft text-warning-ink', text: 'text-warning-ink' }
-  return { label: '시간 추가', badge: 'bg-primary-soft text-primary', text: 'text-primary' }
-}
 
 // SCH-04 특이사항. 이번 달 추가·변경 근무 기록. 시간·금액은 서버 값만 표시
 export function WorkChangesPage() {
