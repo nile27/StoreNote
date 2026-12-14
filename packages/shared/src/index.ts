@@ -4,3 +4,13 @@ export type { Me } from './types/me.js';
 export type { ValidationError, ValidationResult } from './validation/result.js';
 export type { StoreDetail, StoreInput, StoreSummary } from './types/store.js';
 export { validateStoreInput } from './validation/store.js';
+export type { StaffInput, StaffItem, StaffUpdateInput } from './types/staff.js';
+export { validateStaffInput } from './validation/staff.js';
+export type {
+  ShiftInput,
+  ShiftItem,
+  ShiftUpdateInput,
+  WeeklySummary,
+  WeeklySummaryStaff,
+} from './types/shift.js';
+export { validateShiftInput } from './validation/shift.js';

@@ -42,7 +42,7 @@ export class StoresService {
       this.prisma.staff.count({
         where: {
           storeId: store.id,
-          OR: [{ endedOn: null }, { endedOn: { gt: today } }],
+          OR: [{ endedOn: null }, { endedOn: { gte: today } }],
           shifts: {
             some: {
               weekday: today.getUTCDay(),
