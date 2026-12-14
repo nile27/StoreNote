@@ -22,7 +22,8 @@ export function DayScheduleModal({ storeId, date, onClose }: { storeId: string; 
 
   return (
     <>
-      <Modal title={`${formatMonthDay(date)} 스케줄`} onClose={onClose}>
+      {/* 위 모달(작성·수정)이 열려 있으면 Esc 가 아래 모달을 닫지 않음 */}
+      <Modal title={`${formatMonthDay(date)} 스케줄`} onClose={editing ? () => {} : onClose}>
         {dayQuery.isError && !day && <p className="text-body text-danger-strong">잠시 후 다시 시도해 주세요.</p>}
         {day && (
           <>
