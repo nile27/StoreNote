@@ -69,9 +69,9 @@ export class ItemsService {
         throw new ConflictException(VERSION_CONFLICT_MESSAGE);
       await this.assertNameFree(tx, storeId, input.name, itemId);
 
-      // 동시 요청은 version 조건으로 한 건만 통과
+      // 동시 요청은 version 조건으로 한 건만 통과, 경합 중 숨김 처리된 품목은 수정 안 됨(409)
       const { count } = await tx.item.updateMany({
-        where: { id: itemId, version },
+        where: { id: itemId, storeId, hiddenAt: null, version },
         data: { ...input, version: { increment: 1 } },
       });
       if (count === 0) throw new ConflictException(VERSION_CONFLICT_MESSAGE);

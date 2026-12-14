@@ -25,11 +25,13 @@ export function InventoryPage() {
   if (!items) return null
 
   const close = () => setEditing(null)
+  // 수정 중 품목이 목록에서 사라지면(다른 곳 삭제) 수정 상태 해제
+  const active = editing === 'new' || items.some((i) => i.id === editing) ? editing : null
 
   return (
     <main className="mx-auto max-w-[1200px] px-6 py-8">
       <h1 className="mb-6 text-title font-bold text-ink">재고</h1>
-      {items.length === 0 && editing === null ? (
+      {items.length === 0 && active === null ? (
         <section className="mx-auto mt-16 max-w-[520px] rounded-card border border-line bg-surface px-6 py-8 text-center">
           <svg
             className="mx-auto mb-3 text-ink-secondary"
@@ -46,7 +48,7 @@ export function InventoryPage() {
             <rect x="3" y="3" width="18" height="5" rx="1" />
             <path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4" />
           </svg>
-          <p className="mb-2 text-body font-bold text-ink">등록된 재고 품목이 없어요.</p>
+          <p className="mb-2 text-body font-bold text-ink">등록된 재고 품목이 없어요</p>
           <p className="mb-6 text-body text-ink-secondary">자주 발주하는 품목의 이름, 단위, 기준 재고를 등록해 두세요.</p>
           <button
             type="button"
@@ -65,7 +67,7 @@ export function InventoryPage() {
             <button
               type="button"
               className="text-body font-bold text-primary disabled:opacity-40"
-              disabled={editing !== null}
+              disabled={active !== null}
               onClick={() => setEditing('new')}
             >
               품목 추가
@@ -84,7 +86,7 @@ export function InventoryPage() {
             </thead>
             <tbody>
               {items.map((item) =>
-                editing === item.id ? (
+                active === item.id ? (
                   <ItemEditRow key={item.id} storeId={storeId} item={item} onClose={close} />
                 ) : (
                   <tr key={item.id} className="border-b border-line">
@@ -104,7 +106,7 @@ export function InventoryPage() {
                       <button
                         type="button"
                         className="text-body font-bold text-primary disabled:opacity-40"
-                        disabled={editing !== null}
+                        disabled={active !== null}
                         onClick={() => setEditing(item.id)}
                       >
                         수정
@@ -113,7 +115,7 @@ export function InventoryPage() {
                   </tr>
                 ),
               )}
-              {editing === 'new' && <ItemEditRow storeId={storeId} onClose={close} />}
+              {active === 'new' && <ItemEditRow storeId={storeId} onClose={close} />}
             </tbody>
           </table>
         </section>

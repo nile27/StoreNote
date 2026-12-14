@@ -173,11 +173,12 @@ export function ItemEditRow({
       </tr>
       {error && (
         <tr>
-          <td colSpan={6} className="px-3 pb-3 text-caption text-danger-strong">
+          <td colSpan={6} role="alert" className="px-3 pb-3 text-caption text-danger-strong">
             {error}
           </td>
         </tr>
       )}
+      {/* tbody 안에 div 를 둘 수 없어 body 로 띄움 */}
       {confirmingDelete &&
         item &&
         createPortal(
