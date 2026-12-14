@@ -43,7 +43,7 @@ REST API 50개. 매장 안의 요청은 모두 `/api/stores/:storeId/...` 아래
 | GET | …/schedule/days/:date | 그날 사람별 근무와 특이사항 | REQ-SCH-04-03 | MOD-SCH-08 |
 | GET | …/work-changes?month= | 그 달 추가·변경 근무 목록 | REQ-ATT-01-03 | SCH-04 |
 | POST | …/work-changes | {staffId, workDate, minutesDelta, memo?} 또는 {staffId, workDate, isAbsence: true} | REQ-ATT-01-01, 02 | MOD-SCH-04 |
-| PATCH | …/work-changes/:id | 기록 수정 {…, version} | REQ-ATT-01-04 | MOD-SCH-07 |
+| PATCH | …/work-changes/:id | 기록 수정 {staffId, workDate, minutesDelta?, isAbsence, memo?, version}. 결근 여부는 못 바꿈. 결근한 날 다른 기록·± 있는 날 결근은 409 | REQ-ATT-01-04 | MOD-SCH-07 |
 | DELETE | …/work-changes/:id | 기록 삭제 (결근이면 결근 취소) | REQ-ATT-01-04 | MOD-SCH-07 |
 
 ### 재고
