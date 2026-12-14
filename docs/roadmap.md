@@ -23,7 +23,7 @@
 
 - [~] 3-1 직원 추가·수정·삭제 — REQ-SCH-01-01~03 / MOD-SCH-03, 05 — `specs/03-1-staff.md` — `feat/3-staff-schedule`
 - [~] 3-2 근무 추가·수정·삭제, 같은 직원 시간 겹침 409 — REQ-SCH-01-04, 05, 09 / MOD-SCH-01, 02, 06 — `specs/03-2-shifts.md` — `feat/3-staff-schedule`
-- [ ] 3-3 시간대 인원 표, 직원 하이라이트, 주 합계, 빈 상태 — REQ-SCH-01-06~08 / SCH-02, 03, 05 — `specs/03-3-weekly-summary.md`
+- [~] 3-3 시간대 인원 표, 직원 하이라이트, 주 합계, 빈 상태 — REQ-SCH-01-06~08 / SCH-02, 03, 05 — `specs/03-3-weekly-summary.md` — `feat/3-staff-schedule`
 
 ## 4. 특이사항·급여
 
