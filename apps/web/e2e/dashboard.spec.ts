@@ -288,6 +288,46 @@ test.describe('스케줄표 대시보드 (04-3)', () => {
     await expect(dayCard(page, target)).toContainText('특이사항 1건');
   });
 
+  test('11-1: 하루 스케줄 모달 위 특이사항 작성 모달에서 Esc → 위 모달만 닫힘, 다시 Esc → 하루 스케줄 모달 닫힘', async ({ page }) => {
+    await openDashboard(page, ids);
+    const today = seoulToday();
+    await dayCard(page, today).click();
+    const dayDialog = page.getByRole('dialog', { name: `${today.m}월 ${today.d}일 (${wdName(today)}) 스케줄`, exact: true });
+    await expect(dayDialog).toBeVisible();
+    await dayDialog.getByRole('button', { name: '+ 특이사항 작성' }).click();
+    const form = page.getByRole('dialog', { name: '추가·변경 근무', exact: true });
+    await expect(form).toBeVisible();
+
+    await page.keyboard.press('Escape');
+
+    await expect(form).toHaveCount(0);
+    await expect(dayDialog).toBeVisible();
+
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
+  test('11-2: 하루 스케줄 모달 위 특이사항 수정 모달에서 Esc → 위 모달만 닫힘, 다시 Esc → 하루 스케줄 모달 닫힘', async ({ page }) => {
+    await apiAddChange(page, ids.storeId, { staffId: ids.staffA, minutesDelta: 90 });
+    await openDashboard(page, ids);
+    const today = seoulToday();
+    await dayCard(page, today).click();
+    const dayDialog = page.getByRole('dialog', { name: `${today.m}월 ${today.d}일 (${wdName(today)}) 스케줄`, exact: true });
+    await dayDialog.getByText('+1.5시간', { exact: true }).click();
+    const edit = page.getByRole('dialog', { name: '추가·변경 근무 수정', exact: true });
+    await expect(edit).toBeVisible();
+
+    await page.keyboard.press('Escape');
+
+    await expect(edit).toHaveCount(0);
+    await expect(dayDialog).toBeVisible();
+
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+
   test('12: 이번 주 근무 오른쪽 "정시 스케줄표" 링크 → /schedule/weekly', async ({ page }) => {
     await openDashboard(page, ids);
 
