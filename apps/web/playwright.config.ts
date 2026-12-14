@@ -5,6 +5,8 @@ const isCI = !!process.env.CI;
 export default defineConfig({
   testDir: './e2e',
   retries: isCI ? 1 : 0,
+  // 모든 spec 이 같은 테스트 사장님 계정·DB 공유 (매장 정리, test-login upsert 가 서로 간섭) → 파일도 순서 실행
+  workers: 1,
   // 병렬 워커의 첫 화면 레이아웃(폰트 초기화)이 1~12초 걸리는 경우가 있어 기본 5초보다 늘림
   expect: { timeout: 20000 },
   reporter: isCI ? [['list'], ['html', { open: 'never' }]] : 'list',

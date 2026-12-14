@@ -293,6 +293,25 @@ describe('매장 API (e2e)', () => {
       expect(row.todayStaffCount).toBe(1);
     });
 
+    // 명세 03-1 성공 기준 7: 오늘까지의 기록은 남음 (endedOn = 오늘이면 포함)
+    it('todayStaffCount: endedOn = 오늘 직원은 포함, 어제면 제외 → 1', async () => {
+      const store = await prisma.store.create({ data: { ownerId: ownerA, name: '퇴사일 매장' } });
+      const mk = (name: string, endedOn: string) =>
+        prisma.staff.create({ data: { storeId: store.id, name, hourlyWage: 10000, endedOn: d(endedOn) } });
+      const today = await mk('오늘 퇴사', '2026-12-16');
+      const yesterday = await mk('어제 퇴사', '2026-12-15');
+      await shift(today.id, WEDNESDAY, '2026-12-01');
+      await shift(yesterday.id, WEDNESDAY, '2026-12-01');
+
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(NOW);
+
+      const res = await http().get('/api/stores').set('Cookie', cookieA).expect(200);
+
+      const row = res.body.find((s: { id: string }) => s.id === store.id);
+      expect(row.todayStaffCount).toBe(1);
+    });
+
     it('purchaseNeededCount: currentQty < baseQty 2개, 같음 1개, 숨김 1개 → 2', async () => {
       const store = await prisma.store.create({ data: { ownerId: ownerA, name: '재고 매장' } });
       const mk = (name: string, baseQty: number, currentQty: number, hiddenAt: Date | null = null) =>

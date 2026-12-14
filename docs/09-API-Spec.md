@@ -30,13 +30,14 @@ REST API 50개. 매장 안의 요청은 모두 `/api/stores/:storeId/...` 아래
 
 | 메서드 | 경로 | 하는 일 | 요구사항 | 화면 |
 | --- | --- | --- | --- | --- |
-| GET | …/staff | 직원 목록 (오늘 기준 endedOn 지난 직원 제외) | REQ-SCH-01 | SCH-02 |
+| GET | …/staff | 직원 목록 (endedOn 이 채워진 직원 제외, 삭제 즉시 빠짐) | REQ-SCH-01 | SCH-02 |
 | POST | …/staff | 직원 추가 {name, hourlyWage} | REQ-SCH-01-01 | MOD-SCH-03 |
-| PATCH | …/staff/:id | 직원 수정 {name?, hourlyWage?, version} | REQ-SCH-01-02 | MOD-SCH-05 |
+| PATCH | …/staff/:id | 직원 수정 {name, hourlyWage, version} | REQ-SCH-01-02 | MOD-SCH-05 |
 | DELETE | …/staff/:id | endedOn = 오늘 | REQ-SCH-01-03 | MOD-SCH-05 |
-| GET | …/shifts?weekStart= | 요일 × 시간대 인원, 직원별 근무, 주 합계 | REQ-SCH-01-06\~08 | SCH-02, SCH-03 |
+| GET | …/shifts/summary | 지금 반복 근무표 기준 요일 × 시간대(10~21시) 인원, 직원별 주 시간·주급·근무 칸, 주 합계 | REQ-SCH-01-06\~08 | SCH-02, SCH-03 |
 | POST | …/shifts | {staffId, weekdays\[\], startMinute, endMinute, effectiveFrom} → 요일마다 한 줄. 겹치면 409 | REQ-SCH-01-04 | MOD-SCH-01 |
 | PATCH | …/shifts/:id | 기존 줄 닫고 새 줄 (트랜잭션) | REQ-SCH-01-05 | MOD-SCH-06 |
+| GET | …/shifts | 지금 적용 중·예정 근무 목록 (effectiveTo 없음, 삭제된 직원 제외) | REQ-SCH-01-05 | SCH-03 |
 | DELETE | …/shifts/:id | effectiveTo = 오늘 (지난 기록 유지) | REQ-SCH-01-05 | MOD-SCH-06 |
 | GET | …/schedule/dashboard?weekStart= | 인건비 카드, 요일 카드 7개, 이번 달 급여 표 | REQ-SCH-04-01, 02, 04 | SCH-01 |
 | GET | …/schedule/days/:date | 그날 사람별 근무와 특이사항 | REQ-SCH-04-03 | MOD-SCH-08 |
