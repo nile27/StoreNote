@@ -57,7 +57,8 @@ export class WorkChangesService {
     return this.prisma.$transaction(async (tx) => {
       const old = await tx.workChange.findFirst({ where: { id, staff: { storeId } } });
       if (!old) throw new NotFoundException(NOT_FOUND_MESSAGE);
-      await this.lockStaff(tx, storeId, input.staffId);
+      // 직원이 그대로면 퇴사 직원 기록도 수정 가능, 다른 직원으로 바꿀 때만 재직 요구
+      await this.lockStaff(tx, storeId, input.staffId, old.staffId !== input.staffId);
       if (old.isAbsence !== input.isAbsence) throw new BadRequestException(KIND_LOCKED_MESSAGE);
       if (old.version !== version) throw new ConflictException(VERSION_CONFLICT_MESSAGE);
       await this.assertNoConflict(tx, input, id);
@@ -88,9 +89,10 @@ export class WorkChangesService {
   }
 
   // 매장 소속·재직 직원 확인(404) + 직원 행 잠금. 같은 직원의 동시 요청을 줄 세워 중복 검사 보장
-  private async lockStaff(tx: Tx, storeId: string, staffId: string): Promise<void> {
+  private async lockStaff(tx: Tx, storeId: string, staffId: string, requireActive = true): Promise<void> {
     const rows = await tx.$queryRaw<{ id: string }[]>`
-      SELECT "id" FROM "Staff" WHERE "id" = ${staffId} AND "storeId" = ${storeId} AND "endedOn" IS NULL FOR UPDATE`;
+      SELECT "id" FROM "Staff" WHERE "id" = ${staffId} AND "storeId" = ${storeId}
+      AND (${!requireActive} OR "endedOn" IS NULL) FOR UPDATE`;
     if (rows.length === 0) throw new NotFoundException('직원을 찾을 수 없어요');
   }
 

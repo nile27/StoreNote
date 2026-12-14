@@ -13,6 +13,7 @@ const inputClass = 'h-button w-full rounded-button border border-line-strong bg-
 const labelClass = 'mb-1 block text-caption text-ink-tertiary'
 const stepClass =
   'h-button w-12 rounded-button border border-line bg-surface text-body font-bold text-ink disabled:opacity-50'
+const VERSION_CONFLICT_MESSAGE = '다른 곳에서 먼저 바뀌었어요. 최신 내용으로 다시 불러왔어요.'
 const STEP = 30
 const MAX_DELTA = 1440
 
@@ -49,7 +50,11 @@ export function WorkChangeFormModal({
   const options =
     item && !staff.some((s) => s.id === item.staffId) ? [{ id: item.staffId, name: item.staffName }, ...staff] : staff
   const staffName = options.find((s) => s.id === staffId)?.name ?? ''
-  const weeklyMinutes = summary.staff.find((s) => s.staffId === staffId)?.weeklyMinutes ?? 0
+  // 수정 모달은 기록이 가진 직원 주 시간, 추가 모달은 요약 값
+  const weeklyMinutes =
+    item && staffId === item.staffId
+      ? item.staffWeeklyMinutes
+      : (summary.staff.find((s) => s.staffId === staffId)?.weeklyMinutes ?? 0)
 
   // 입력 형식이 틀리면 저장 잠금 (중복·근무 없음 판단은 서버)
   const result = validateWorkChangeInput({ staffId, workDate, minutesDelta: delta, isAbsence, memo })
@@ -60,7 +65,8 @@ export function WorkChangeFormModal({
   // 409 면 최신 목록에서 같은 id 의 version 만 가져옴, 입력값 유지
   const onUpdateError = async (e: unknown) => {
     onError(e)
-    if ((e as ApiError).code !== 'CONFLICT' || !item) return
+    // version 충돌만 재조회 (결근·중복 409 는 제외)
+    if ((e as ApiError).code !== 'CONFLICT' || (e as ApiError).message !== VERSION_CONFLICT_MESSAGE || !item) return
     try {
       const month = item.workDate.slice(0, 7)
       const list = await queryClient.fetchQuery({
@@ -70,6 +76,11 @@ export function WorkChangeFormModal({
       })
       const latest = list.find((x) => x.id === item.id)
       if (latest) setVersion(latest.version)
+      else {
+        // 모달은 열어 두고 안내만 (닫으면 문구가 안 보임), 목록은 갱신
+        setError('기록이 없거나 다른 달로 옮겨졌어요.')
+        await queryClient.invalidateQueries({ queryKey: ['stores', storeId, 'work-changes'] })
+      }
     } catch {
       // 조회 실패 시 version 유지, 다시 저장하면 409 안내
     }
@@ -96,23 +107,26 @@ export function WorkChangeFormModal({
 
   return (
     <Modal title={item ? '추가·변경 근무 수정' : '추가·변경 근무'} onClose={onClose}>
-      <DatePicker label="날짜" value={workDate} today={today} onChange={setWorkDate} />
-
-      <label className={`${labelClass} mt-4`} htmlFor="work-change-staff">
-        직원
-      </label>
-      <select
-        id="work-change-staff"
-        className={inputClass}
-        value={staffId}
-        onChange={(e) => setStaffId(e.target.value)}
-      >
-        {options.map((s) => (
-          <option key={s.id} value={s.id}>
-            {s.name}
-          </option>
-        ))}
-      </select>
+      <div className="grid grid-cols-2 gap-4">
+        <DatePicker label="날짜" value={workDate} today={today} onChange={setWorkDate} />
+        <div>
+          <label className={labelClass} htmlFor="work-change-staff">
+            직원
+          </label>
+          <select
+            id="work-change-staff"
+            className={inputClass}
+            value={staffId}
+            onChange={(e) => setStaffId(e.target.value)}
+          >
+            {options.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
 
       <p className="mt-3 rounded-card bg-surface-subtle px-4 py-3 text-caption text-ink-secondary">
         {`${staffName} · 주 ${formatHours(weeklyMinutes)} 근무 · 이 날만 바뀌고 근무표는 그대로예요`}
@@ -122,7 +136,7 @@ export function WorkChangeFormModal({
       {isAbsence ? (
         <p className="text-body font-bold text-danger-strong">결근 · 이 날 근무 전체</p>
       ) : (
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             aria-label="30분 줄이기"
@@ -132,7 +146,9 @@ export function WorkChangeFormModal({
           >
             −
           </button>
-          <span className="min-w-20 text-center text-title font-bold text-ink">{formatSignedHours(delta)}</span>
+          <span className="flex h-button flex-1 items-center justify-center rounded-button border border-line-strong bg-surface text-title font-bold text-primary">
+            {formatSignedHours(delta)}
+          </span>
           <button
             type="button"
             aria-label="30분 늘리기"
