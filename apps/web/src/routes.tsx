@@ -6,6 +6,7 @@ import { LogoutPage } from './pages/auth/LogoutPage'
 import { StoreLayout } from './components/common/StoreLayout'
 import { SchedulePage } from './pages/schedule/SchedulePage'
 import { WeeklySchedulePage } from './pages/schedule/WeeklySchedulePage'
+import { WorkChangesPage } from './pages/schedule/WorkChangesPage'
 import { StoreHomePage } from './pages/stores/StoreHomePage'
 import { StoreListPage } from './pages/stores/StoreListPage'
 
@@ -30,7 +31,7 @@ export const router = createBrowserRouter([
               // 대시보드(4-3) 전까지 정시 스케줄표로 이동
               { index: true, element: <Navigate to="weekly" replace /> },
               { path: 'weekly', element: <WeeklySchedulePage /> },
-              { path: 'notes', element: null },
+              { path: 'notes', element: <WorkChangesPage /> },
             ],
           },
           { path: 'inventory', element: null },
