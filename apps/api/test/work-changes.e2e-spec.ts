@@ -627,6 +627,44 @@ describe('추가·변경 근무 API (e2e)', () => {
       expect(saved?.minutesDelta).toBe(60);
     });
 
+    it('퇴사 직원 기록 PATCH(staffId 그대로, 메모 변경): 200, version 2', async () => {
+      const ended = await mkStaff(storeA, '퇴사', { endedOn: d('2026-12-01') });
+      const c = await mkChange(ended.id, WED_PAST, { minutesDelta: 60, memo: '전' });
+
+      const res = await patch(storeA, c.id, {
+        staffId: ended.id,
+        workDate: WED_PAST,
+        minutesDelta: 60,
+        isAbsence: false,
+        memo: '후',
+        version: 1,
+      }).expect(200);
+
+      expect(res.body).toMatchObject({ id: c.id, staffId: ended.id, memo: '후', version: 2 });
+      const saved = await prisma.workChange.findUnique({ where: { id: c.id } });
+      expect(saved?.memo).toBe('후');
+      expect(saved?.version).toBe(2);
+    });
+
+    it('재직 직원 기록을 퇴사 직원 staffId 로 PATCH: 404, 변경 없음', async () => {
+      const s = await staffWithShifts();
+      const ended = await mkStaff(storeA, '퇴사', { endedOn: d('2026-12-01') });
+      const c = await mkChange(s.id, WED_TODAY, { minutesDelta: 60 });
+
+      const res = await patch(storeA, c.id, {
+        staffId: ended.id,
+        workDate: WED_TODAY,
+        minutesDelta: 60,
+        isAbsence: false,
+        version: 1,
+      }).expect(404);
+
+      expect(res.body.code).toBe('NOT_FOUND');
+      const saved = await prisma.workChange.findUnique({ where: { id: c.id } });
+      expect(saved?.staffId).toBe(s.id);
+      expect(saved?.version).toBe(1);
+    });
+
     it('검증 실패(0분): 400, 변경 없음', async () => {
       const s = await staffWithShifts();
       const c = await mkChange(s.id, WED_TODAY, { minutesDelta: 60 });
