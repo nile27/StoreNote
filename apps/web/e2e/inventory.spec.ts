@@ -59,14 +59,14 @@ test.describe('재고 품목 화면 (05-1)', () => {
     await openInventory(page, storeId);
 
     await expect(page.getByRole('heading', { name: '재고', exact: true })).toBeVisible();
-    await expect(page.getByText('등록된 재고 품목이 없어요.', { exact: true })).toBeVisible();
+    await expect(page.getByText('등록된 재고 품목이 없어요', { exact: true })).toBeVisible();
     await expect(page.getByText('자주 발주하는 품목의 이름, 단위, 기준 재고를 등록해 두세요.', { exact: true })).toBeVisible();
     await page.screenshot({ path: `${SHOT_DIR}/inventory-empty.png`, fullPage: true });
 
     await page.getByRole('button', { name: '첫 품목 추가하기' }).click();
 
     await expect(page.getByPlaceholder('품목 이름')).toBeVisible();
-    await expect(page.getByText('등록된 재고 품목이 없어요.')).toHaveCount(0);
+    await expect(page.getByText('등록된 재고 품목이 없어요')).toHaveCount(0);
     for (const head of ['기준 재고', '남은 수량', '상태', '이번 달 사용량', '관리']) {
       await expect(page.getByRole('columnheader', { name: head, exact: true })).toBeVisible();
     }
@@ -182,7 +182,7 @@ test.describe('재고 품목 화면 (05-1)', () => {
     await editRow(page).getByPlaceholder('품목 이름').fill('대파');
     await editRow(page).getByRole('button', { name: '저장', exact: true }).click();
 
-    await expect(page.getByText(DUP_MESSAGE, { exact: true })).toBeVisible();
+    await expect(page.getByRole('alert').getByText(DUP_MESSAGE, { exact: true })).toBeVisible();
     await expect(editRow(page)).toHaveCount(1);
   });
 
@@ -210,5 +210,41 @@ test.describe('재고 품목 화면 (05-1)', () => {
     await expect(viewRow(page, '대파')).toHaveCount(0);
     await expect(viewRow(page, '양파')).toHaveCount(1);
     await expect(page.getByText('전체 1개', { exact: true })).toBeVisible();
+  });
+
+  // 다른 기기에서 삭제 흉내: 수정 줄이 열린 채 API 로 직접 삭제 → 저장 시 404 → 목록 다시 불러옴
+  async function deleteBehindScreen(page: Page, name: string): Promise<void> {
+    const res = await page.request.get(`/api/stores/${storeId}/items`);
+    const rows: { id: string; name: string }[] = await res.json();
+    const target = rows.find((r) => r.name === name)!;
+    const del = await page.request.delete(`/api/stores/${storeId}/items/${target.id}`);
+    expect(del.status()).toBe(204);
+  }
+
+  test('19: 수정 중인 품목이 다른 곳에서 삭제됨 → 저장(404) 후 줄 사라지고 다른 "수정"·"품목 추가" 풀림', async ({ page }) => {
+    await apiAddItem(page, storeId, { name: '대파', baseQty: 10, currentQty: 12 });
+    await apiAddItem(page, storeId, { name: '양파', baseQty: 10, currentQty: 12 });
+    await openInventory(page, storeId);
+
+    await viewRow(page, '대파').getByRole('button', { name: '수정', exact: true }).click();
+    await deleteBehindScreen(page, '대파');
+    await editRow(page).getByRole('button', { name: '저장', exact: true }).click();
+
+    await expect(page.getByText('전체 1개', { exact: true })).toBeVisible();
+    await expect(viewRow(page, '대파')).toHaveCount(0);
+    await expect(viewRow(page, '양파').getByRole('button', { name: '수정', exact: true })).toBeEnabled();
+    await expect(page.getByRole('button', { name: '품목 추가', exact: true })).toBeEnabled();
+  });
+
+  test('20: 품목 1개를 수정 중 다른 곳에서 삭제됨 → 저장 후 빈 상태 "첫 품목 추가하기"', async ({ page }) => {
+    await apiAddItem(page, storeId, { name: '대파', baseQty: 10, currentQty: 12 });
+    await openInventory(page, storeId);
+
+    await viewRow(page, '대파').getByRole('button', { name: '수정', exact: true }).click();
+    await deleteBehindScreen(page, '대파');
+    await editRow(page).getByRole('button', { name: '저장', exact: true }).click();
+
+    await expect(page.getByText('등록된 재고 품목이 없어요', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: '첫 품목 추가하기' })).toBeVisible();
   });
 });
