@@ -19,7 +19,8 @@ export function WeeklySchedulePage() {
   const staff = staffQuery.data
   const summary = summaryQuery.data
 
-  if (staffQuery.isError || summaryQuery.isError) {
+  // 데이터가 없을 때만 오류 표시 (재요청 실패에도 표시 중인 화면 유지)
+  if ((staffQuery.isError && !staff) || (summaryQuery.isError && !summary)) {
     return <p className="text-body text-danger-strong">{ERROR_MESSAGE}</p>
   }
   // 불러오는 중에는 빈 상태를 보이지 않음
@@ -37,22 +38,22 @@ export function WeeklySchedulePage() {
   if (staff.length === 0) {
     return (
       <>
-      <section className="flex flex-col items-center rounded-card border border-line bg-surface px-6 py-16 text-center">
-        <svg aria-hidden="true" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#8b95a1" strokeWidth="1.5">
-          <rect x="3" y="5" width="18" height="16" rx="2" />
-          <path d="M3 10h18M8 3v4M16 3v4" />
-        </svg>
-        <h2 className="mt-4 text-body font-bold text-ink">등록된 근무표가 없습니다</h2>
-        <p className="mt-1 text-caption text-ink-tertiary">먼저 직원과 시급을 추가한 뒤 요일별 근무 시간을 배정하세요.</p>
-        <button
-          type="button"
-          className="mt-6 h-button rounded-button bg-primary px-5 text-body font-bold text-surface"
-          onClick={() => setEditing('new')}
-        >
-          첫 직원 추가하기
-        </button>
-      </section>
-      {modal}
+        <section className="flex flex-col items-center rounded-card border border-line bg-surface px-6 py-16 text-center">
+          <svg aria-hidden="true" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#8b95a1" strokeWidth="1.5">
+            <rect x="3" y="5" width="18" height="16" rx="2" />
+            <path d="M3 10h18M8 3v4M16 3v4" />
+          </svg>
+          <h2 className="mt-4 text-body font-bold text-ink">등록된 근무표가 없습니다</h2>
+          <p className="mt-1 text-caption text-ink-tertiary">먼저 직원과 시급을 추가한 뒤 요일별 근무 시간을 배정하세요.</p>
+          <button
+            type="button"
+            className="mt-6 h-button rounded-button bg-primary px-5 text-body font-bold text-surface"
+            onClick={() => setEditing('new')}
+          >
+            첫 직원 추가하기
+          </button>
+        </section>
+        {modal}
       </>
     )
   }

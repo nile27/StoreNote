@@ -105,6 +105,7 @@ export function ShiftScheduleCard({
               <button
                 key={s.id}
                 type="button"
+                aria-pressed={s.id === selectedId}
                 className={`flex h-[52px] items-center justify-between rounded-button border px-4 text-body font-bold text-ink ${
                   s.id === selectedId ? 'border-primary bg-primary-soft' : 'border-line bg-surface'
                 }`}
