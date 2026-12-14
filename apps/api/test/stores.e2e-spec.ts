@@ -1,10 +1,5 @@
 // 매장 목록·추가·수정·삭제·소유 가드 e2e (명세 02-3, REQ-STO-01, STO-01~03)
 // 사장님 2명과 Session 을 DB 에 직접 생성, 실제 PostgreSQL 사용
-process.env.GOOGLE_CLIENT_ID = 'test-client-id';
-process.env.GOOGLE_CLIENT_SECRET = 'test-client-secret';
-process.env.GOOGLE_REDIRECT_URI = 'http://localhost:3000/api/auth/google/callback';
-process.env.WEB_ORIGIN = 'http://localhost:5173';
-
 import { randomBytes } from 'node:crypto';
 import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';

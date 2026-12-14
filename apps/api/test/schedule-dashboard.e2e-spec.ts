@@ -1,11 +1,6 @@
 // 스케줄표 대시보드, 하루 스케줄 API e2e (명세 04-3 기준 1~6, REQ-SCH-04-01~04)
 // 사장님 2명과 Session 을 DB 에 직접 생성, 실제 PostgreSQL 사용
 // 기대값은 손 계산 상수. 2026-12 달력: 12/1 화요일, 월 31일
-process.env.GOOGLE_CLIENT_ID = 'test-client-id';
-process.env.GOOGLE_CLIENT_SECRET = 'test-client-secret';
-process.env.GOOGLE_REDIRECT_URI = 'http://localhost:3000/api/auth/google/callback';
-process.env.WEB_ORIGIN = 'http://localhost:5173';
-
 import { randomBytes } from 'node:crypto';
 import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
