@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import type { Store } from '@prisma/client';
 import { validateItemInput } from '@gagenote/shared';
-import type { ItemInput, ItemRow } from '@gagenote/shared';
+import type { ItemInput, ItemRow, PurchaseItem } from '@gagenote/shared';
 import { CurrentStore } from '../../common/current-store.decorator.js';
 import { StoreOwnerGuard } from '../../common/store-owner.guard.js';
 import { SessionGuard } from '../auth/session.guard.js';
@@ -41,6 +41,11 @@ export class ItemsController {
   @Get()
   list(@CurrentStore() store: Store): Promise<ItemRow[]> {
     return this.items.list(store.id);
+  }
+
+  @Get('purchase-list')
+  purchaseList(@CurrentStore() store: Store): Promise<PurchaseItem[]> {
+    return this.items.purchaseList(store.id);
   }
 
   @Post()

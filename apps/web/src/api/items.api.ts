@@ -1,4 +1,4 @@
-import type { ItemInput, ItemRow, ItemUpdateInput } from '@gagenote/shared'
+import type { ItemInput, ItemRow, ItemUpdateInput, PurchaseItem } from '@gagenote/shared'
 import { request } from './client'
 
 export function getItems(storeId: string) {
@@ -15,4 +15,8 @@ export function updateItem(storeId: string, itemId: string, input: ItemUpdateInp
 
 export function deleteItem(storeId: string, itemId: string) {
   return request<void>(`/stores/${storeId}/items/${itemId}`, { method: 'DELETE' })
+}
+
+export function getPurchaseList(storeId: string) {
+  return request<PurchaseItem[]>(`/stores/${storeId}/items/purchase-list`)
 }

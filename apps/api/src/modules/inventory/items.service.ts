@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { Item, Prisma } from '@prisma/client';
-import type { ItemInput, ItemRow } from '@gagenote/shared';
+import type { ItemInput, ItemRow, PurchaseItem } from '@gagenote/shared';
 import { PrismaService } from '../../common/prisma.service.js';
 import { monthUsage, seoulMonthRange } from './stock.js';
 
@@ -15,6 +15,9 @@ const NOT_FOUND_MESSAGE = '품목을 찾을 수 없어요';
 
 type Tx = Prisma.TransactionClient;
 
+// 사야 할 양. 품목 표와 구매 필요 목록이 같이 사용
+const needQtyOf = (item: Item) => Math.max(0, item.baseQty - item.currentQty);
+
 // 상태·필요 수량은 서버 계산
 const toRow = (item: Item, usage: number): ItemRow => ({
   id: item.id,
@@ -24,7 +27,7 @@ const toRow = (item: Item, usage: number): ItemRow => ({
   currentQty: item.currentQty,
   version: item.version,
   needsPurchase: item.currentQty < item.baseQty,
-  needQty: Math.max(0, item.baseQty - item.currentQty),
+  needQty: needQtyOf(item),
   monthUsage: usage,
 });
 
@@ -43,6 +46,24 @@ export class ItemsService {
       items.map((i) => i.id),
     );
     return items.map((i) => toRow(i, usage.get(i.id) ?? 0));
+  }
+
+  // 숨기지 않은 품목 중 남은 수량이 기준 미만인 것, 만든 순서
+  async purchaseList(storeId: string): Promise<PurchaseItem[]> {
+    const items = await this.prisma.item.findMany({
+      where: { storeId, hiddenAt: null },
+      orderBy: { createdAt: 'asc' },
+    });
+    return items
+      .filter((i) => i.currentQty < i.baseQty)
+      .map((i) => ({
+        id: i.id,
+        name: i.name,
+        unit: i.unit,
+        currentQty: i.currentQty,
+        baseQty: i.baseQty,
+        needQty: needQtyOf(i),
+      }));
   }
 
   // 생성은 StockLog 없음

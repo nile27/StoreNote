@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { useItems } from '../../hooks/useItems'
+import { PurchaseCard } from './PurchaseCard'
 import { ItemEditRow, StatusBadge } from './ItemEditRow'
 
 const ERROR_MESSAGE = '잠시 후 다시 시도해 주세요.'
@@ -31,6 +32,7 @@ export function InventoryPage() {
   return (
     <main className="mx-auto max-w-[1200px] px-6 py-8">
       <h1 className="mb-6 text-title font-bold text-ink">재고</h1>
+      <PurchaseCard storeId={storeId} />
       {items.length === 0 && active === null ? (
         <section className="mx-auto mt-16 max-w-[520px] rounded-card border border-line bg-surface px-6 py-8 text-center">
           <svg

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ItemInput, ItemUpdateInput } from '@gagenote/shared'
-import { createItem, deleteItem, getItems, updateItem } from '../api/items.api'
+import { createItem, deleteItem, getItems, getPurchaseList, updateItem } from '../api/items.api'
 
 // 품목 목록 ['stores', storeId, 'items']
 export function useItems(storeId: string) {
@@ -30,4 +30,9 @@ export function useDeleteItem(storeId: string, itemId: string) {
     mutationFn: () => deleteItem(storeId, itemId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['stores', storeId] }),
   })
+}
+
+// 구매 필요 목록 ['stores', storeId, 'items', 'purchase-list']
+export function usePurchaseList(storeId: string) {
+  return useQuery({ queryKey: ['stores', storeId, 'items', 'purchase-list'], queryFn: () => getPurchaseList(storeId) })
 }
