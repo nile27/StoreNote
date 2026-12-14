@@ -8,7 +8,7 @@ const isStep = (v: unknown): v is number =>
   typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= DAY_MINUTES && v % STEP_MINUTES === 0;
 
 // "YYYY-MM-DD" 형식이면서 실제로 있는 날짜인지
-function isRealDate(v: unknown): v is string {
+export function isRealDate(v: unknown): v is string {
   if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
   const d = new Date(`${v}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;

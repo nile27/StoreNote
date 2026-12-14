@@ -39,11 +39,11 @@ REST API 50개. 매장 안의 요청은 모두 `/api/stores/:storeId/...` 아래
 | PATCH | …/shifts/:id | 기존 줄 닫고 새 줄 (트랜잭션) | REQ-SCH-01-05 | MOD-SCH-06 |
 | GET | …/shifts | 지금 적용 중·예정 근무 목록 (effectiveTo 없음, 삭제된 직원 제외) | REQ-SCH-01-05 | SCH-03 |
 | DELETE | …/shifts/:id | effectiveTo = 오늘 (지난 기록 유지) | REQ-SCH-01-05 | MOD-SCH-06 |
-| GET | …/schedule/dashboard?weekStart= | 인건비 카드, 요일 카드 7개, 이번 달 급여 표 | REQ-SCH-04-01, 02, 04 | SCH-01 |
+| GET | …/schedule/dashboard | 오늘(Asia/Seoul) 기준 이번 주·이번 달: 인건비 카드, 요일 카드 7개, 이번 달 급여 표 | REQ-SCH-04-01, 02, 04 | SCH-01 |
 | GET | …/schedule/days/:date | 그날 사람별 근무와 특이사항 | REQ-SCH-04-03 | MOD-SCH-08 |
 | GET | …/work-changes?month= | 그 달 추가·변경 근무 목록 | REQ-ATT-01-03 | SCH-04 |
 | POST | …/work-changes | {staffId, workDate, minutesDelta, memo?} 또는 {staffId, workDate, isAbsence: true} | REQ-ATT-01-01, 02 | MOD-SCH-04 |
-| PATCH | …/work-changes/:id | 기록 수정 {…, version} | REQ-ATT-01-04 | MOD-SCH-07 |
+| PATCH | …/work-changes/:id | 기록 수정 {staffId, workDate, minutesDelta?, isAbsence, memo?, version}. 결근 여부는 못 바꿈. 결근한 날 다른 기록·± 있는 날 결근은 409 | REQ-ATT-01-04 | MOD-SCH-07 |
 | DELETE | …/work-changes/:id | 기록 삭제 (결근이면 결근 취소) | REQ-ATT-01-04 | MOD-SCH-07 |
 
 ### 재고

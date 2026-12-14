@@ -27,6 +27,13 @@ export function formatKoreanDate(iso: string): string {
   return `${y}년 ${m}월 ${d}일 (${wd})`
 }
 
+// "12월 14일 (월)"
+export function formatMonthDay(iso: string): string {
+  const { y, m, d } = parseIso(iso)
+  const wd = WEEKDAY_NAMES[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]
+  return `${m}월 ${d}일 (${wd})`
+}
+
 // 월~일 순서의 weekday 값 (0=일), 요일 이름은 weekday 로 조회
 export const WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0]
 export const WEEKDAY_LABELS = WEEKDAY_NAMES

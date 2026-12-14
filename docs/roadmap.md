@@ -21,15 +21,15 @@
 
 ## 3. 직원·정시 스케줄표
 
-- [~] 3-1 직원 추가·수정·삭제 — REQ-SCH-01-01~03 / MOD-SCH-03, 05 — `specs/03-1-staff.md` — `feat/3-staff-schedule`
-- [~] 3-2 근무 추가·수정·삭제, 같은 직원 시간 겹침 409 — REQ-SCH-01-04, 05, 09 / MOD-SCH-01, 02, 06 — `specs/03-2-shifts.md` — `feat/3-staff-schedule`
-- [~] 3-3 시간대 인원 표, 직원 하이라이트, 주 합계, 빈 상태 — REQ-SCH-01-06~08 / SCH-02, 03, 05 — `specs/03-3-weekly-summary.md` — `feat/3-staff-schedule`
+- [x] 3-1 직원 추가·수정·삭제 — REQ-SCH-01-01~03 / MOD-SCH-03, 05 — `specs/03-1-staff.md` — PR #8
+- [x] 3-2 근무 추가·수정·삭제, 같은 직원 시간 겹침 409 — REQ-SCH-01-04, 05, 09 / MOD-SCH-01, 02, 06 — `specs/03-2-shifts.md` — PR #8
+- [x] 3-3 시간대 인원 표, 직원 하이라이트, 주 합계, 빈 상태 — REQ-SCH-01-06~08 / SCH-02, 03, 05 — `specs/03-3-weekly-summary.md` — PR #8
 
 ## 4. 특이사항·급여
 
-- [ ] 4-1 추가·변경 근무, 결근, 기록 목록 — REQ-ATT-01-01~04 / SCH-04, MOD-SCH-04, 07
-- [ ] 4-2 인건비 계산 (서버 함수 + 단위 테스트) — REQ-ATT-01-05, NFR-01
-- [ ] 4-3 대시보드, 하루 스케줄 — REQ-SCH-04-01~04 / SCH-01, MOD-SCH-08
+- [~] 4-1 추가·변경 근무, 결근, 기록 목록 — REQ-ATT-01-01~04 / SCH-04, MOD-SCH-04, 07 — `specs/04-1-work-changes.md` — `feat/4-attendance-payroll`
+- [~] 4-2 인건비 계산 (서버 함수 + 단위 테스트) — REQ-ATT-01-05, NFR-01 — `specs/04-2-labor-cost.md` — `feat/4-attendance-payroll`
+- [~] 4-3 대시보드, 하루 스케줄 — REQ-SCH-04-01~04 / SCH-01, MOD-SCH-08 — `specs/04-3-dashboard.md` — `feat/4-attendance-payroll`
 
 ## 5. 재고
 

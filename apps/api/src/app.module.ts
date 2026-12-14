@@ -4,10 +4,12 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { StoresModule } from './modules/stores/stores.module.js';
 import { StaffModule } from './modules/staff/staff.module.js';
 import { ShiftsModule } from './modules/shifts/shifts.module.js';
+import { WorkChangesModule } from './modules/work-changes/work-changes.module.js';
+import { ScheduleModule } from './modules/schedule/schedule.module.js';
 import { HealthController } from './modules/health/health.controller.js';
 
 @Module({
-  imports: [PrismaModule, AuthModule, StoresModule, StaffModule, ShiftsModule],
+  imports: [PrismaModule, AuthModule, StoresModule, StaffModule, ShiftsModule, WorkChangesModule, ScheduleModule],
   controllers: [HealthController],
 })
 export class AppModule {}

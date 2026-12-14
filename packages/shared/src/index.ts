@@ -14,3 +14,13 @@ export type {
   WeeklySummaryStaff,
 } from './types/shift.js';
 export { validateShiftInput } from './validation/shift.js';
+export type { WorkChangeInput, WorkChangeItem, WorkChangeUpdateInput } from './types/work-change.js';
+export { validateWorkChangeInput } from './validation/work-change.js';
+export type {
+  LaborStaffResult,
+  LaborTotal,
+  ScheduleDashboard,
+  ScheduleDay,
+  ScheduleDayWorker,
+  ScheduleWeekCard,
+} from './types/schedule.js';

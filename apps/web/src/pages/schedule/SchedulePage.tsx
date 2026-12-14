@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from 'react-router'
 
-// 스케줄표 탭 3개. 대시보드는 4-3 전까지 정시 스케줄표로 이동
+// 스케줄표 탭 3개. 첫 탭 대시보드가 /schedule 기본 화면
 const TABS = [
   { label: '대시보드', path: '.' },
   { label: '정시 스케줄표', path: 'weekly' },
