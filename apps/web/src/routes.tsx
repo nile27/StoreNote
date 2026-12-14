@@ -1,11 +1,13 @@
-import { createBrowserRouter, Navigate } from 'react-router'
+import { createBrowserRouter } from 'react-router'
 import { RequireAuth } from './components/common/RequireAuth'
 import { LandingPage } from './pages/auth/LandingPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { LogoutPage } from './pages/auth/LogoutPage'
 import { StoreLayout } from './components/common/StoreLayout'
+import { DashboardPage } from './pages/schedule/DashboardPage'
 import { SchedulePage } from './pages/schedule/SchedulePage'
 import { WeeklySchedulePage } from './pages/schedule/WeeklySchedulePage'
+import { WorkChangesPage } from './pages/schedule/WorkChangesPage'
 import { StoreHomePage } from './pages/stores/StoreHomePage'
 import { StoreListPage } from './pages/stores/StoreListPage'
 
@@ -27,10 +29,9 @@ export const router = createBrowserRouter([
             path: 'schedule',
             element: <SchedulePage />,
             children: [
-              // 대시보드(4-3) 전까지 정시 스케줄표로 이동
-              { index: true, element: <Navigate to="weekly" replace /> },
+              { index: true, element: <DashboardPage /> },
               { path: 'weekly', element: <WeeklySchedulePage /> },
-              { path: 'notes', element: null },
+              { path: 'notes', element: <WorkChangesPage /> },
             ],
           },
           { path: 'inventory', element: null },
