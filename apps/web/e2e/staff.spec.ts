@@ -41,8 +41,8 @@ test.describe('직원 추가·수정·삭제 화면 (03-1)', () => {
   test.beforeEach(async ({ page }) => {
     await loginAsTestOwner(page);
     await resetAndOpenSchedule(page);
-    // 메뉴 "스케줄표" 는 대시보드, 직원 화면은 "정시 스케줄표" 탭
-    await page.getByRole('link', { name: '정시 스케줄표', exact: true }).click();
+    // 메뉴 "스케줄표" 는 대시보드, 직원 화면은 "정시 스케줄표" 탭 (대시보드에 링크 2개, 탭이 앞)
+    await page.getByRole('link', { name: '정시 스케줄표', exact: true }).first().click();
     await expect(page).toHaveURL(/\/stores\/[0-9a-f-]+\/schedule\/weekly$/);
   });
 
@@ -56,13 +56,13 @@ test.describe('직원 추가·수정·삭제 화면 (03-1)', () => {
     await page.getByRole('link', { name: '스케줄표', exact: true }).click();
     await expect(page).toHaveURL(/\/stores\/[0-9a-f-]+\/schedule$/);
     await expect(page.getByRole('link', { name: '대시보드', exact: true })).toHaveClass(/text-primary/);
-    await page.getByRole('link', { name: '정시 스케줄표', exact: true }).click();
+    await page.getByRole('link', { name: '정시 스케줄표', exact: true }).first().click();
     await expect(page).toHaveURL(/\/stores\/[0-9a-f-]+\/schedule\/weekly$/);
     await expect(page.getByRole('heading', { name: '스케줄표', exact: true })).toBeVisible();
     for (const label of ['대시보드', '정시 스케줄표', '특이사항']) {
-      await expect(page.getByRole('link', { name: label, exact: true })).toBeVisible();
+      await expect(page.getByRole('link', { name: label, exact: true }).first()).toBeVisible();
     }
-    await expect(page.getByRole('link', { name: '정시 스케줄표', exact: true })).toHaveClass(/text-primary/);
+    await expect(page.getByRole('link', { name: '정시 스케줄표', exact: true }).first()).toHaveClass(/text-primary/);
     await expect(page.getByRole('link', { name: '특이사항', exact: true })).not.toHaveClass(/text-primary/);
   });
 

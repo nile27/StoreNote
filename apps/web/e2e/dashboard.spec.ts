@@ -270,7 +270,7 @@ test.describe('스케줄표 대시보드 (04-3)', () => {
 
     const form = page.getByRole('dialog', { name: '추가·변경 근무', exact: true });
     await expect(form).toBeVisible();
-    await expect(form.getByLabel('날짜', { exact: true })).toHaveText(`${target.m}월 ${target.d}일 (${wdName(target)})`);
+    await expect(form.getByLabel('날짜', { exact: true })).toHaveText(`${target.y}년 ${target.m}월 ${target.d}일 (${wdName(target)})`);
     await form.getByLabel('직원', { exact: true }).selectOption({ label: '김민지' });
     await form.getByRole('button', { name: '30분 늘리기' }).click();
     await form.getByLabel('메모').fill('대시보드 작성');
@@ -311,6 +311,8 @@ test.describe('스케줄표 대시보드 (04-3)', () => {
     await expect(
       page.getByRole('dialog', { name: `${today.m}월 ${today.d}일 (${wdName(today)}) 스케줄`, exact: true }),
     ).toBeVisible();
+    // 데이터 불러온 뒤 캡처
+    await expect(page.getByRole('dialog').getByText('근무 2명', { exact: true })).toBeVisible();
     await page.screenshot({ path: `${SHOT_DIR}/day-schedule-modal.png`, fullPage: true });
   });
 });
