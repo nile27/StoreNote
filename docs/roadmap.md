@@ -27,15 +27,15 @@
 
 ## 4. 특이사항·급여
 
-- [~] 4-1 추가·변경 근무, 결근, 기록 목록 — REQ-ATT-01-01~04 / SCH-04, MOD-SCH-04, 07 — `specs/04-1-work-changes.md` — `feat/4-attendance-payroll`
-- [~] 4-2 인건비 계산 (서버 함수 + 단위 테스트) — REQ-ATT-01-05, NFR-01 — `specs/04-2-labor-cost.md` — `feat/4-attendance-payroll`
-- [~] 4-3 대시보드, 하루 스케줄 — REQ-SCH-04-01~04 / SCH-01, MOD-SCH-08 — `specs/04-3-dashboard.md` — `feat/4-attendance-payroll`
+- [x] 4-1 추가·변경 근무, 결근, 기록 목록 — REQ-ATT-01-01~04 / SCH-04, MOD-SCH-04, 07 — `specs/04-1-work-changes.md` — PR #10
+- [x] 4-2 인건비 계산 (서버 함수 + 단위 테스트) — REQ-ATT-01-05, NFR-01 — `specs/04-2-labor-cost.md` — PR #10
+- [x] 4-3 대시보드, 하루 스케줄 — REQ-SCH-04-01~04 / SCH-01, MOD-SCH-08 — `specs/04-3-dashboard.md` — PR #10
 
 ## 5. 재고
 
-- [ ] 5-1 품목 표, 줄 안 추가·수정, 삭제(숨김), 변화 기록, 월 사용량 — REQ-INV-01-01~04, REQ-INV-02-01, REQ-INV-03-01, REQ-CMN-01-01 / INV-01, 03, 04, MOD-INV-03
-- [ ] 5-2 구매 필요 카드·전체 보기·복사 — REQ-INV-03-02~04 / INV-01, 02, MOD-INV-02
-- [ ] 5-3 필터·검색·페이지 — REQ-INV-03-05 / INV-02
+- [~] 5-1 품목 표, 줄 안 추가·수정, 삭제(숨김), 변화 기록, 월 사용량 — REQ-INV-01-01~04, REQ-INV-02-01, REQ-INV-03-01, REQ-CMN-01-01 / INV-01, 03, 04, MOD-INV-03 — `specs/05-1-items.md` — `feat/5-inventory`
+- [~] 5-2 구매 필요 카드·전체 보기·복사 — REQ-INV-03-02~04 / INV-01, 02, MOD-INV-02 — `specs/05-2-purchase-list.md` — `feat/5-inventory`
+- [~] 5-3 필터·검색·페이지 — REQ-INV-03-05 / INV-02 — `specs/05-3-filter-search-page.md` — `feat/5-inventory`
 
 ## 6. 손익
 

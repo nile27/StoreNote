@@ -1,10 +1,5 @@
 // 테스트 계정 로그인 e2e (개발·테스트 전용, 명세 02-2, AUTH-02)
 // 구현은 요청 시점에 env 를 읽으므로 케이스마다 설정·복원
-process.env.GOOGLE_CLIENT_ID = 'test-client-id';
-process.env.GOOGLE_CLIENT_SECRET = 'test-client-secret';
-process.env.GOOGLE_REDIRECT_URI = 'http://localhost:3000/api/auth/google/callback';
-process.env.WEB_ORIGIN = 'http://localhost:5173';
-
 import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
