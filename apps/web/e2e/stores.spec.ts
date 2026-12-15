@@ -73,6 +73,8 @@ test.describe('매장 목록·추가·수정·삭제 화면 (02-3)', () => {
     await expect(page.getByText('음식점', { exact: true })).toBeVisible();
     await expect(page.getByText('오늘 근무 0명')).toBeVisible();
     await expect(page.getByText('구매 필요 0개')).toBeVisible();
+    // 0개는 회색 (빨간색은 1개 이상일 때만)
+    await expect(page.getByText('0개', { exact: true })).not.toHaveClass(/text-danger/);
     await expect(page.getByRole('button', { name: '+ 매장 추가' })).toBeVisible();
     await page.screenshot({ path: `${SHOT_DIR}/stores-list.png`, fullPage: true });
   });
