@@ -10,9 +10,13 @@ export type ExpenseRow = { id: string; name: string; amount: number; version: nu
 
 export type DaySummary = { salesTotal: number; expenseTotal: number; net: number };
 
+// 지출 구성 (6-3 지출 내역·비율용). summary.expenseTotal = 세 값의 합
+export type ExpenseParts = { other: number; fixedCost: number; labor: number };
+
 export type FinanceDay = {
   date: string;
   sales: SaleRow[];
   expenses: ExpenseRow[];
   summary: DaySummary;
+  expenseParts: ExpenseParts;
 };

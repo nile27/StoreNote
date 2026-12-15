@@ -2,7 +2,9 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import type { DailySale, Expense } from '@prisma/client';
 import type { ExpenseInput, ExpenseRow, FinanceDay, SaleInput, SaleRow } from '@gagenote/shared';
 import { PrismaService } from '../../common/prisma.service.js';
+import { calculateLabor } from '../payroll/labor.js';
 import { daySummary } from './day-summary.js';
+import { fixedCostOn } from './fixed-cost-on.js';
 
 const VERSION_CONFLICT_MESSAGE = '다른 곳에서 먼저 바뀌었어요. 최신 내용으로 다시 불러왔어요.';
 const NOT_FOUND_MESSAGE = '항목을 찾을 수 없어요';
@@ -28,22 +30,50 @@ const toExpenseRow = (e: Expense): ExpenseRow => ({
 export class FinanceService {
   constructor(private readonly prisma: PrismaService) {}
 
-  // 그날 매출·기타 지출을 만든 순서로, 합계는 서버 계산
+  // 그날 매출·기타 지출을 만든 순서로, 합계는 서버 계산. 지출 = 기타 지출 + 그날 고정비 + 그날 인건비
   async getDay(storeId: string, date: string): Promise<FinanceDay> {
     const day = toDate(date);
-    const [sales, expenses] = await Promise.all([
+    const [sales, expenses, fixedCost, labor] = await Promise.all([
       this.prisma.dailySale.findMany({ where: { storeId, saleDate: day }, orderBy: { createdAt: 'asc' } }),
       this.prisma.expense.findMany({ where: { storeId, expenseDate: day }, orderBy: { createdAt: 'asc' } }),
+      this.fixedCostOf(storeId, day),
+      this.laborOf(storeId, day),
     ]);
+    const other = expenses.reduce((sum, e) => sum + e.amount, 0);
     return {
       date,
       sales: sales.map(toSaleRow),
       expenses: expenses.map(toExpenseRow),
       summary: daySummary(
         sales.map((s) => s.amount),
-        expenses.map((e) => e.amount),
+        [...expenses.map((e) => e.amount), fixedCost, labor],
       ),
+      expenseParts: { other, fixedCost, labor },
     };
+  }
+
+  // 그날 발생하는 고정비 합
+  private async fixedCostOf(storeId: string, day: Date): Promise<number> {
+    const costs = await this.prisma.fixedCost.findMany({
+      where: { storeId, startOn: { lte: day }, OR: [{ endOn: null }, { endOn: { gte: day } }] },
+    });
+    return fixedCostOn(costs, day);
+  }
+
+  // 그날 인건비: 하루짜리 기간으로 calculateLabor 호출
+  private async laborOf(storeId: string, day: Date): Promise<number> {
+    const [staff, shifts, workChanges] = await Promise.all([
+      this.prisma.staff.findMany({
+        where: { storeId, OR: [{ endedOn: null }, { endedOn: { gte: day } }] },
+        select: { id: true, name: true, hourlyWage: true, endedOn: true },
+      }),
+      this.prisma.shift.findMany({ where: { staff: { storeId } } }),
+      this.prisma.workChange.findMany({
+        where: { staff: { storeId }, workDate: day },
+        select: { staffId: true, workDate: true, minutesDelta: true, isAbsence: true },
+      }),
+    ]);
+    return calculateLabor({ from: day, to: day, staff, shifts, workChanges }).total.pay;
   }
 
   async createSale(storeId: string, input: SaleInput): Promise<SaleRow> {

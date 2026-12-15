@@ -7,7 +7,9 @@ export function FinancePage() {
   const { pathname } = useLocation()
   const base = `/stores/${storeId}/finance`
   const onFixed = pathname.endsWith('/fixed')
-  const tab = (active: boolean) => `px-1 pb-2 text-body font-bold ${active ? 'text-primary' : 'text-ink-secondary'}`
+  // 활성 탭은 파란 밑줄 (비활성은 같은 높이만 맞춤)
+  const tab = (active: boolean) =>
+    `px-1 text-body font-bold ${active ? 'border-b-2 border-primary pb-2 text-primary' : 'pb-[10px] text-ink-secondary'}`
 
   return (
     <main className="mx-auto max-w-[1200px] px-6 py-8">

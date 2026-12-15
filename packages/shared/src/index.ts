@@ -29,6 +29,7 @@ export { validateItemInput } from './validation/item.js';
 export type {
   DaySummary,
   ExpenseInput,
+  ExpenseParts,
   ExpenseRow,
   ExpenseUpdateInput,
   FinanceDay,
@@ -42,3 +43,5 @@ export {
   validateSaleInput,
   validateSaleUpdateInput,
 } from './validation/finance.js';
+export type { CostCycle, FixedCostInput, FixedCostRow, FixedCostUpdateInput } from './types/fixed-cost.js';
+export { validateFixedCostInput } from './validation/fixed-cost.js';
