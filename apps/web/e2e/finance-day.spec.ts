@@ -206,6 +206,7 @@ test.describe('손익 일별 입력 화면 (06-1)', () => {
 
   test('13: "수정" → 금액 바꿔 저장 → 반영, 새 줄에는 "삭제" 없음, 수정 줄에는 있음', async ({ page }) => {
     await apiAddSale(page, storeId, today, '배민', 289000);
+    await apiAddSale(page, storeId, today, '매장', 100000); // 합계가 행 금액과 겹치지 않게
     await openDay(page, storeId, today);
 
     // 새 줄: 삭제 없음
@@ -226,7 +227,7 @@ test.describe('손익 일별 입력 화면 (06-1)', () => {
     await expect(saveButton(page)).toHaveCount(0);
     await expect(page.getByText(won(300000), { exact: true })).toBeVisible();
     await expect(page.getByText(won(289000), { exact: true })).toHaveCount(0);
-    await expect(summaryCard(page, '오늘 매출')).toContainText(won(300000));
+    await expect(summaryCard(page, '오늘 매출')).toContainText(won(400000));
   });
 
   test('14: 수정 줄 "삭제" → 모달 제목·문구, "취소"는 수정 줄 그대로, "삭제" → 줄 사라짐·요약 재계산', async ({ page }) => {
