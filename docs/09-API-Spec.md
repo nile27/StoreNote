@@ -50,7 +50,7 @@ REST API 50개. 매장 안의 요청은 모두 `/api/stores/:storeId/...` 아래
 
 | 메서드 | 경로 | 하는 일 | 요구사항 | 화면 |
 | --- | --- | --- | --- | --- |
-| GET | …/items?filter=all\|need&q=&page= | 품목 표 (상태, 이번 달 사용량 포함) | REQ-INV-01-01, REQ-INV-03-05 | INV-01, INV-02 |
+| GET | …/items?filter=all\|need&q=&page= | 품목 표 한 페이지 10개 `{ items, page, pageSize, total, counts: { all, need } }` (상태, 이번 달 사용량 포함) | REQ-INV-01-01, REQ-INV-03-05 | INV-01, INV-02 |
 | POST | …/items | 품목 추가 {name, unit, baseQty, currentQty} | REQ-INV-01-02 | INV-04 |
 | PATCH | …/items/:id | 품목 수정. currentQty가 바뀌면 StockLog 한 줄 (트랜잭션) | REQ-INV-01-03, REQ-INV-02-01 | INV-01 |
 | DELETE | …/items/:id | hiddenAt = 지금 | REQ-INV-01-04 | MOD-INV-03 |
