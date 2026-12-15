@@ -431,4 +431,112 @@ describe('일별 입력 API (e2e)', () => {
     expect(body.expenses.map((r) => r.name)).toEqual(['포장재', '포장재']);
     expect(body.summary).toEqual({ salesTotal: 3000, expenseTotal: 300, net: 2700 });
   });
+
+  // 06-2: 그날 지출에 고정비·인건비 포함 (성공 기준 12~14)
+  describe('06-2. 고정비·인건비 포함', () => {
+    type DayWithParts = Day & { expenseParts: { other: number; fixedCost: number; labor: number } };
+    const seoulTodayIso = () =>
+      new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(
+        new Date(),
+      );
+    const shiftDay = (iso: string, delta: number) => {
+      const [y, m, dd] = iso.split('-').map(Number);
+      return new Date(Date.UTC(y, m - 1, dd + delta)).toISOString().slice(0, 10);
+    };
+    const mkCost = (storeId: string, name: string, amount: number, extra: Record<string, unknown> = {}) =>
+      prisma.fixedCost.create({
+        data: { storeId, name, amount, cycle: 'DAILY', dueDay: null, startOn: date(seoulTodayIso()), ...extra },
+      });
+    const dayParts = async (storeId: string, d: string) =>
+      (await getDay(storeId, d).expect(200)).body as DayWithParts;
+
+    it('12: 오늘 DAILY 35,000 + 기타 지출 9,000 → expenseTotal 44,000, expenseParts { other 9000, fixedCost 35000, labor 0 }', async () => {
+      const today = seoulTodayIso();
+      await mkCost(storeA, '배달 대행', 35000);
+      await mkExpense(storeA, '포장재', 9000, { expenseDate: date(today) });
+
+      const body = await dayParts(storeA, today);
+
+      expect(body.summary).toEqual({ salesTotal: 0, expenseTotal: 44000, net: -44000 });
+      expect(body.expenseParts).toEqual({ other: 9000, fixedCost: 35000, labor: 0 });
+      expect(body.expenses.map((r) => r.name)).toEqual(['포장재']);
+    });
+
+    it('12: 시작일 전 날짜에는 고정비 0', async () => {
+      const today = seoulTodayIso();
+      await mkCost(storeA, '배달 대행', 35000);
+
+      const body = await dayParts(storeA, shiftDay(today, -1));
+
+      expect(body.expenseParts).toEqual({ other: 0, fixedCost: 0, labor: 0 });
+      expect(body.summary.expenseTotal).toBe(0);
+    });
+
+    it('12: 끝난 고정비(endOn 어제)는 오늘 0, 어제 잡힘. 남의 매장 고정비는 안 섞임', async () => {
+      const today = seoulTodayIso();
+      const yest = shiftDay(today, -1);
+      await mkCost(storeA, '끝난 줄', 5000, { startOn: date('2026-01-01'), endOn: date(yest) });
+      await mkCost(storeB, '남의 줄', 7000, { startOn: date('2026-01-01') });
+
+      expect((await dayParts(storeA, today)).expenseParts.fixedCost).toBe(0);
+      expect((await dayParts(storeA, yest)).expenseParts.fixedCost).toBe(5000);
+    });
+
+    it('12: MONTHLY·WEEKLY 는 발생일에만 잡힘 (2026-12-10 목)', async () => {
+      await mkCost(storeA, '월세', 100000, { cycle: 'MONTHLY', dueDay: 10, startOn: date('2026-01-01') });
+      await mkCost(storeA, '발주', 20000, { cycle: 'WEEKLY', dueDay: 4, startOn: date('2026-01-01') });
+      await mkCost(storeA, '다른 날', 999, { cycle: 'MONTHLY', dueDay: 11, startOn: date('2026-01-01') });
+
+      expect((await dayParts(storeA, DAY)).expenseParts.fixedCost).toBe(120000);
+      expect((await dayParts(storeA, OTHER_DAY)).expenseParts.fixedCost).toBe(999);
+    });
+
+    it('13: 그날 요일 근무(시급 10,000원, 4시간) 직원 → labor 40,000, expenseTotal 에 포함. 근무 없는 날 0', async () => {
+      // 2026-12-10 목요일(weekday 4), 10:00~14:00
+      const staff = await prisma.staff.create({ data: { storeId: storeA, name: '김민지', hourlyWage: 10000 } });
+      await prisma.shift.create({
+        data: { staffId: staff.id, weekday: 4, startMinute: 600, endMinute: 840, effectiveFrom: date('2026-12-01'), effectiveTo: null },
+      });
+      await mkExpense(storeA, '포장재', 5000);
+
+      const body = await dayParts(storeA, DAY);
+
+      expect(body.expenseParts).toEqual({ other: 5000, fixedCost: 0, labor: 40000 });
+      expect(body.summary).toEqual({ salesTotal: 0, expenseTotal: 45000, net: -45000 });
+      const fri = await dayParts(storeA, OTHER_DAY);
+      expect(fri.expenseParts.labor).toBe(0);
+      expect(fri.summary.expenseTotal).toBe(0);
+    });
+
+    it('13: 고정비 + 인건비 + 기타 지출 + 매출 합산', async () => {
+      const staff = await prisma.staff.create({ data: { storeId: storeA, name: '김민지', hourlyWage: 10000 } });
+      await prisma.shift.create({
+        data: { staffId: staff.id, weekday: 4, startMinute: 600, endMinute: 840, effectiveFrom: date('2026-12-01'), effectiveTo: null },
+      });
+      await mkCost(storeA, '월세', 100000, { cycle: 'MONTHLY', dueDay: 10, startOn: date('2026-01-01') });
+      await mkExpense(storeA, '포장재', 5000);
+      await mkSale(storeA, '매장', 300000);
+
+      const body = await dayParts(storeA, DAY);
+
+      expect(body.expenseParts).toEqual({ other: 5000, fixedCost: 100000, labor: 40000 });
+      expect(body.summary).toEqual({ salesTotal: 300000, expenseTotal: 145000, net: 155000 });
+    });
+
+    it('14: 수정 후 지난 날짜 요약: 지난 startOn 줄 금액을 바꾸면 어제는 옛 금액, 오늘은 새 금액', async () => {
+      const today = seoulTodayIso();
+      const yest = shiftDay(today, -1);
+      const cost = await mkCost(storeA, '배달 대행', 1000, { startOn: date('2026-01-01') });
+
+      await http()
+        .patch(`/api/stores/${storeA}/fixed-costs/${cost.id}`)
+        .set('Cookie', cookieA)
+        .send({ name: '배달 대행', amount: 2000, cycle: 'DAILY', dueDay: null, version: 1 })
+        .expect(200);
+
+      expect((await dayParts(storeA, yest)).expenseParts.fixedCost).toBe(1000);
+      expect((await dayParts(storeA, today)).expenseParts.fixedCost).toBe(2000);
+      expect((await dayParts(storeA, today)).summary.expenseTotal).toBe(2000);
+    });
+  });
 });
