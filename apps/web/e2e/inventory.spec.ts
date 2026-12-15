@@ -215,7 +215,7 @@ test.describe('재고 품목 화면 (05-1)', () => {
   // 다른 기기에서 삭제 흉내: 수정 줄이 열린 채 API 로 직접 삭제 → 저장 시 404 → 목록 다시 불러옴
   async function deleteBehindScreen(page: Page, name: string): Promise<void> {
     const res = await page.request.get(`/api/stores/${storeId}/items`);
-    const rows: { id: string; name: string }[] = await res.json();
+    const rows: { id: string; name: string }[] = ((await res.json()) as { items: { id: string; name: string }[] }).items;
     const target = rows.find((r) => r.name === name)!;
     const del = await page.request.delete(`/api/stores/${storeId}/items/${target.id}`);
     expect(del.status()).toBe(204);

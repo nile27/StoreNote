@@ -72,11 +72,13 @@ describe('품목 API (e2e)', () => {
   const patch = (storeId: string, id: string, body: Record<string, unknown>) =>
     http().patch(`/api/stores/${storeId}/items/${id}`).set('Cookie', cookieA).send(body);
   const list = async (storeId: string) =>
-    (await http().get(`/api/stores/${storeId}/items`).set('Cookie', cookieA).expect(200)).body as {
+    (await http().get(`/api/stores/${storeId}/items`).set('Cookie', cookieA).expect(200)).body.items as {
       id: string;
       name: string;
       monthUsage: number;
     }[];
+  const getPage = (storeId: string, query = '') =>
+    http().get(`/api/stores/${storeId}/items${query}`).set('Cookie', cookieA);
 
   // 성공 기준 4
   describe('4. 인증·소유', () => {
@@ -430,5 +432,112 @@ describe('품목 API (e2e)', () => {
 
     expect(rows.map((r) => r.id)).toEqual([first.id, second.id, third.id]);
     expect(rows.some((r) => r.name === '남의 품목' || r.name === '숨김')).toBe(false);
+  });
+
+  // 05-3 필터·검색·페이지 (성공 기준 1~9)
+  describe('05-3 GET 필터·검색·페이지', () => {
+    type Page = { items: { id: string; name: string }[]; page: number; pageSize: number; total: number; counts: { all: number; need: number } };
+    const mkQty = (storeId: string, name: string, baseQty: number, currentQty: number, extra: Record<string, unknown> = {}) =>
+      mkItem(storeId, name, { baseQty, currentQty, ...extra });
+    const names = (b: Page) => b.items.map((i) => i.name);
+    const pad = (n: number) => String(n).padStart(2, '0');
+
+    // 품목 12개, 구매 필요 5개(3·5·7·9·11번). 이름 "품목01"~"품목12", createdAt 순서 고정
+    async function seed12(storeId: string) {
+      for (let i = 1; i <= 12; i++) {
+        const need = [3, 5, 7, 9, 11].includes(i);
+        await mkQty(storeId, `품목${pad(i)}`, 10, need ? 1 : 10, { createdAt: new Date(Date.UTC(2026, 0, i)) });
+      }
+    }
+
+    it('1. 기본: items 10개(1~10), page 1, pageSize 10, total 12, counts { all 12, need 5 }', async () => {
+      await seed12(storeA);
+      const res = await getPage(storeA).expect(200);
+      expect(names(res.body)).toEqual(Array.from({ length: 10 }, (_, i) => `품목${pad(i + 1)}`));
+      expect(res.body).toMatchObject({ page: 1, pageSize: 10, total: 12, counts: { all: 12, need: 5 } });
+    });
+
+    it('2. page=2 → 11~12, page=9 → page 2 로 맞춰 같은 2개', async () => {
+      await seed12(storeA);
+      const p2 = await getPage(storeA, '?page=2').expect(200);
+      expect(names(p2.body)).toEqual(['품목11', '품목12']);
+      expect(p2.body.page).toBe(2);
+      const p9 = await getPage(storeA, '?page=9').expect(200);
+      expect(names(p9.body)).toEqual(['품목11', '품목12']);
+      expect(p9.body.page).toBe(2);
+    });
+
+    it('3. filter=need → 구매 필요 5개만, total 5, counts 그대로 12·5', async () => {
+      await seed12(storeA);
+      const res = await getPage(storeA, '?filter=need').expect(200);
+      expect(names(res.body)).toEqual(['품목03', '품목05', '품목07', '품목09', '품목11']);
+      expect(res.body.total).toBe(5);
+      expect(res.body.counts).toEqual({ all: 12, need: 5 });
+    });
+
+    it('4. q: 부분 일치, 대소문자 무시("Kimchi" ← q=kim), 앞뒤 공백 무시, counts 는 검색 무관', async () => {
+      await mkQty(storeA, '대파', 10, 10, { createdAt: new Date('2026-01-01T00:00:00Z') });
+      await mkQty(storeA, '쪽파', 10, 10, { createdAt: new Date('2026-01-02T00:00:00Z') });
+      await mkQty(storeA, '양배추', 10, 10, { createdAt: new Date('2026-01-03T00:00:00Z') });
+      await mkQty(storeA, 'Kimchi', 10, 10, { createdAt: new Date('2026-01-04T00:00:00Z') });
+
+      const pa = await getPage(storeA, `?q=${encodeURIComponent('파')}`).expect(200);
+      expect(names(pa.body)).toEqual(['대파', '쪽파']);
+      expect(pa.body.total).toBe(2);
+      expect(pa.body.counts).toEqual({ all: 4, need: 0 });
+      expect(names((await getPage(storeA, '?q=kim').expect(200)).body)).toEqual(['Kimchi']);
+      expect(names((await getPage(storeA, '?q=KIM').expect(200)).body)).toEqual(['Kimchi']);
+      expect(names((await getPage(storeA, `?q=${encodeURIComponent('  파 ')}`).expect(200)).body)).toEqual(['대파', '쪽파']);
+    });
+
+    it('5. filter=need&q 함께 적용', async () => {
+      await mkQty(storeA, '대파', 10, 1, { createdAt: new Date('2026-01-01T00:00:00Z') });
+      await mkQty(storeA, '쪽파', 10, 10, { createdAt: new Date('2026-01-02T00:00:00Z') });
+      await mkQty(storeA, '양배추', 10, 1, { createdAt: new Date('2026-01-03T00:00:00Z') });
+
+      const res = await getPage(storeA, `?filter=need&q=${encodeURIComponent('파')}`).expect(200);
+
+      expect(names(res.body)).toEqual(['대파']);
+      expect(res.body.total).toBe(1);
+      expect(res.body.counts).toEqual({ all: 3, need: 2 });
+    });
+
+    it('6. 숨긴 품목·남의 매장 품목은 목록·total·counts 에서 제외', async () => {
+      await mkQty(storeA, '내 품목', 10, 1);
+      await mkQty(storeA, '숨김', 10, 1, { hiddenAt: new Date() });
+      await mkQty(storeB, '남의 품목', 10, 1);
+
+      const res = await getPage(storeA).expect(200);
+
+      expect(names(res.body)).toEqual(['내 품목']);
+      expect(res.body.total).toBe(1);
+      expect(res.body.counts).toEqual({ all: 1, need: 1 });
+    });
+
+    it.each(['?filter=x', '?page=0', '?page=-1', '?page=1.5', '?page=abc'])('7. %s → 400', async (query) => {
+      const res = await getPage(storeA, query).expect(400);
+      expect(res.body.code).toBe('VALIDATION_FAILED');
+    });
+
+    it('8. 품목 0개 → items [], total 0, page 1, counts 0·0', async () => {
+      const res = await getPage(storeA).expect(200);
+      expect(res.body).toEqual({ items: [], page: 1, pageSize: 10, total: 0, counts: { all: 0, need: 0 } });
+    });
+
+    it('9. ItemRow 모양 유지 (items 안 필드)', async () => {
+      const it1 = await mkQty(storeA, '대파', 20, 9);
+      const res = await getPage(storeA).expect(200);
+      expect(res.body.items[0]).toEqual({
+        id: it1.id,
+        name: '대파',
+        unit: '개',
+        baseQty: 20,
+        currentQty: 9,
+        version: 1,
+        needsPurchase: true,
+        needQty: 11,
+        monthUsage: 0,
+      });
+    });
   });
 });
