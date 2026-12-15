@@ -33,9 +33,9 @@
 
 ## 5. 재고
 
-- [~] 5-1 품목 표, 줄 안 추가·수정, 삭제(숨김), 변화 기록, 월 사용량 — REQ-INV-01-01~04, REQ-INV-02-01, REQ-INV-03-01, REQ-CMN-01-01 / INV-01, 03, 04, MOD-INV-03 — `specs/05-1-items.md` — `feat/5-inventory`
-- [~] 5-2 구매 필요 카드·전체 보기·복사 — REQ-INV-03-02~04 / INV-01, 02, MOD-INV-02 — `specs/05-2-purchase-list.md` — `feat/5-inventory`
-- [~] 5-3 필터·검색·페이지 — REQ-INV-03-05 / INV-02 — `specs/05-3-filter-search-page.md` — `feat/5-inventory`
+- [x] 5-1 품목 표, 줄 안 추가·수정, 삭제(숨김), 변화 기록, 월 사용량 — REQ-INV-01-01~04, REQ-INV-02-01, REQ-INV-03-01, REQ-CMN-01-01 / INV-01, 03, 04, MOD-INV-03 — `specs/05-1-items.md` — PR #12
+- [x] 5-2 구매 필요 카드·전체 보기·복사 — REQ-INV-03-02~04 / INV-01, 02, MOD-INV-02 — `specs/05-2-purchase-list.md` — PR #12
+- [x] 5-3 필터·검색·페이지 — REQ-INV-03-05 / INV-02 — `specs/05-3-filter-search-page.md` — PR #12
 
 ## 6. 손익
 
