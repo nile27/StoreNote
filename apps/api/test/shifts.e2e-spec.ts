@@ -1,10 +1,5 @@
 // 근무 추가·수정·삭제, 같은 직원 시간 겹침 409 API e2e (명세 03-2, REQ-SCH-01-04·05·09)
 // 사장님 2명과 Session 을 DB 에 직접 생성, 실제 PostgreSQL 사용
-process.env.GOOGLE_CLIENT_ID = 'test-client-id';
-process.env.GOOGLE_CLIENT_SECRET = 'test-client-secret';
-process.env.GOOGLE_REDIRECT_URI = 'http://localhost:3000/api/auth/google/callback';
-process.env.WEB_ORIGIN = 'http://localhost:5173';
-
 import { randomBytes } from 'node:crypto';
 import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';

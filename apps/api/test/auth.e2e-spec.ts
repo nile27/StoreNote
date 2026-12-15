@@ -1,10 +1,5 @@
 // 구글 로그인·세션·로그아웃 e2e (REQ-ACC-01-01/03/04, AUTH-02~04)
 // Google 호출은 GoogleClient mock, DB 는 실제 PostgreSQL
-process.env.GOOGLE_CLIENT_ID = 'test-client-id';
-process.env.GOOGLE_CLIENT_SECRET = 'test-client-secret';
-process.env.GOOGLE_REDIRECT_URI = 'http://localhost:3000/api/auth/google/callback';
-process.env.WEB_ORIGIN = 'http://localhost:5173';
-
 import { randomBytes } from 'node:crypto';
 import { Test } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';

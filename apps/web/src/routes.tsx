@@ -4,6 +4,7 @@ import { LandingPage } from './pages/auth/LandingPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { LogoutPage } from './pages/auth/LogoutPage'
 import { StoreLayout } from './components/common/StoreLayout'
+import { InventoryPage } from './pages/inventory/InventoryPage'
 import { DashboardPage } from './pages/schedule/DashboardPage'
 import { SchedulePage } from './pages/schedule/SchedulePage'
 import { WeeklySchedulePage } from './pages/schedule/WeeklySchedulePage'
@@ -34,7 +35,7 @@ export const router = createBrowserRouter([
               { path: 'notes', element: <WorkChangesPage /> },
             ],
           },
-          { path: 'inventory', element: null },
+          { path: 'inventory', element: <InventoryPage /> },
           { path: 'finance', element: null },
           { path: 'calendar', element: null },
         ],

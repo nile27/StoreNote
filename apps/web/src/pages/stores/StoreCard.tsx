@@ -42,7 +42,11 @@ export function StoreCard({
         <div className="mt-4 flex gap-6 text-caption text-ink-secondary">
           <span>오늘 근무 {store.todayStaffCount}명</span>
           <span>
-            구매 필요 <span className="font-bold text-danger">{store.purchaseNeededCount}개</span>
+            구매 필요 <span
+              className={`font-bold ${store.purchaseNeededCount > 0 ? 'text-danger' : 'text-ink-secondary'}`}
+            >
+              {store.purchaseNeededCount}개
+            </span>
           </span>
         </div>
       </Link>
