@@ -94,19 +94,15 @@ test.describe('손익 일별 입력 화면 (06-1)', () => {
     for (const s of stores) await page.request.delete(`/api/stores/${s.id}`);
   });
 
-  test('9: "/finance" → 오늘 일별 입력, 제목 오늘 날짜, 상단 메뉴 "손익" 강조', async ({ page }) => {
+  test('9: "/finance" → 월별 손익(6-3 에서 바뀜), 상단 메뉴 "손익"·탭 "월별 손익" 강조', async ({ page }) => {
     await page.goto(`/stores/${storeId}/finance`);
 
-    await expect(page).toHaveURL(new RegExp(`/stores/${storeId}/finance/${today}$`));
-    await expect(page.getByRole('button', { name: monthDay(today) })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`/stores/${storeId}/finance(\\?.*)?$`));
     await expect(page.getByRole('heading', { name: '손익', exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: '손익', exact: true })).toHaveAttribute('aria-current', 'page');
-    await expect(page.getByRole('link', { name: '월별 손익', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: '월별 손익', exact: true })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('link', { name: '고정비', exact: true })).toBeVisible();
-    for (const label of ['오늘 매출', '오늘 지출', '오늘 순수익', '채널별 매출', '기타 지출']) {
-      await expect(page.getByText(label, { exact: true })).toBeVisible();
-    }
-    await expect(page.getByText('그날 지출한 돈', { exact: true })).toBeVisible();
+    await expect(page.getByText('이번 달 매출', { exact: true })).toBeVisible();
   });
 
   test('9-1: 날짜가 실제 날짜가 아니면 오늘로 이동', async ({ page }) => {
