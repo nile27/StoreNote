@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { validateItemInput } from '@gagenote/shared'
 import type { ApiError, ItemRow } from '@gagenote/shared'
-import { getItems } from '../../api/items.api'
+import { getItems, type ItemQuery } from '../../api/items.api'
 import { ConfirmDeleteModal } from '../../components/common/ConfirmDeleteModal'
 import { useCreateItem, useDeleteItem, useUpdateItem } from '../../hooks/useItems'
 import { eulReul } from './josa'
@@ -22,11 +22,16 @@ const onlyDigits = (v: string) => v.replace(/\D/g, '')
 export function ItemEditRow({
   storeId,
   item,
+  listQuery,
   onClose,
+  onCreated,
 }: {
   storeId: string
   item?: ItemRow
+  listQuery: ItemQuery
   onClose: () => void
+  // 새 줄 전용, 새 품목 저장 성공 시 (필터·검색·페이지 이동 후 줄 닫기)
+  onCreated?: () => void
 }) {
   const [name, setName] = useState(item?.name ?? '')
   const [unit, setUnit] = useState(item?.unit ?? '')
@@ -54,11 +59,11 @@ export function ItemEditRow({
     if ((e as ApiError).code !== 'CONFLICT') return
     try {
       const list = await queryClient.fetchQuery({
-        queryKey: ['stores', storeId, 'items'],
-        queryFn: () => getItems(storeId),
+        queryKey: ['stores', storeId, 'items', listQuery],
+        queryFn: () => getItems(storeId, listQuery),
         staleTime: 0,
       })
-      const latest = list.find((x) => x.id === item?.id)
+      const latest = list.items.find((x) => x.id === item?.id)
       if (latest) setVersion(latest.version)
     } catch {
       // 조회 실패 시 version 유지
@@ -69,7 +74,7 @@ export function ItemEditRow({
     if (!result.ok) return
     setError(null)
     if (item) update.mutate({ ...result.value, version }, { onSuccess: onClose, onError: onUpdateError })
-    else create.mutate(result.value, { onSuccess: onClose, onError })
+    else create.mutate(result.value, { onSuccess: onCreated ?? onClose, onError })
   }
 
   const del = () => {

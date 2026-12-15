@@ -16,6 +16,7 @@ export function PurchaseListModal({ items, onClose }: { items: PurchaseItem[]; o
   // 한 줄에 품목 하나 "{이름} {사야 할 양}{단위}"
   const copy = async () => {
     setFailed(false)
+    setCopied(false)
     try {
       await navigator.clipboard.writeText(items.map((i) => `${i.name} ${i.needQty}${i.unit}`).join('\n'))
       setCopied(true)
@@ -50,7 +51,10 @@ export function PurchaseListModal({ items, onClose }: { items: PurchaseItem[]; o
           </tbody>
         </table>
       </div>
-      {failed && <p className="mt-2 text-caption text-danger-strong">복사하지 못했어요.</p>}
+      {/* 복사 결과는 스크린리더에 알림. 성공 문구는 버튼 글자로 보이므로 화면에는 숨김 */}
+      <p role="status" className={failed ? 'mt-2 text-caption text-danger-strong' : 'sr-only'}>
+        {failed ? '복사하지 못했어요.' : copied ? '복사했어요' : ''}
+      </p>
       <div className="mt-4 flex justify-end gap-2">
         <button
           type="button"

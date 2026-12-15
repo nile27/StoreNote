@@ -1,10 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ItemInput, ItemUpdateInput } from '@gagenote/shared'
-import { createItem, deleteItem, getItems, getPurchaseList, updateItem } from '../api/items.api'
+import { createItem, deleteItem, getItems, getPurchaseList, updateItem, type ItemQuery } from '../api/items.api'
 
-// 품목 목록 ['stores', storeId, 'items']
-export function useItems(storeId: string) {
-  return useQuery({ queryKey: ['stores', storeId, 'items'], queryFn: () => getItems(storeId) })
+// 품목 한 페이지 ['stores', storeId, 'items', { filter, q, page }]. 이동 중 이전 데이터 유지
+export function useItems(storeId: string, query: ItemQuery) {
+  return useQuery({
+    queryKey: ['stores', storeId, 'items', query],
+    queryFn: () => getItems(storeId, query),
+    placeholderData: keepPreviousData,
+  })
 }
 
 export function useCreateItem(storeId: string) {

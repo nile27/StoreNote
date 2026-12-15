@@ -1,8 +1,11 @@
-import type { ItemInput, ItemRow, ItemUpdateInput, PurchaseItem } from '@gagenote/shared'
+import type { ItemFilter, ItemInput, ItemPage, ItemRow, ItemUpdateInput, PurchaseItem } from '@gagenote/shared'
 import { request } from './client'
 
-export function getItems(storeId: string) {
-  return request<ItemRow[]>(`/stores/${storeId}/items`)
+export type ItemQuery = { filter: ItemFilter; q: string; page: number }
+
+export function getItems(storeId: string, { filter, q, page }: ItemQuery) {
+  const params = new URLSearchParams({ filter, q, page: String(page) })
+  return request<ItemPage>(`/stores/${storeId}/items?${params}`)
 }
 
 export function createItem(storeId: string, input: ItemInput) {

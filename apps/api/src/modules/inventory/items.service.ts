@@ -4,7 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { Item, Prisma } from '@prisma/client';
-import type { ItemInput, ItemRow, PurchaseItem } from '@gagenote/shared';
+import type { ItemFilter, ItemInput, ItemPage, ItemRow, PurchaseItem } from '@gagenote/shared';
 import { PrismaService } from '../../common/prisma.service.js';
 import { monthUsage, seoulMonthRange } from './stock.js';
 
@@ -18,6 +18,11 @@ type Tx = Prisma.TransactionClient;
 // 사야 할 양. 품목 표와 구매 필요 목록이 같이 사용
 const needQtyOf = (item: Item) => Math.max(0, item.baseQty - item.currentQty);
 
+// 구매 필요 판정(currentQty < baseQty)의 코드 쪽 한 곳. DB 조건은 ItemsService.needWhere
+const needsPurchaseOf = (item: Item) => item.currentQty < item.baseQty;
+
+const PAGE_SIZE = 10;
+
 // 상태·필요 수량은 서버 계산
 const toRow = (item: Item, usage: number): ItemRow => ({
   id: item.id,
@@ -26,7 +31,7 @@ const toRow = (item: Item, usage: number): ItemRow => ({
   baseQty: item.baseQty,
   currentQty: item.currentQty,
   version: item.version,
-  needsPurchase: item.currentQty < item.baseQty,
+  needsPurchase: needsPurchaseOf(item),
   needQty: needQtyOf(item),
   monthUsage: usage,
 });
@@ -35,35 +40,58 @@ const toRow = (item: Item, usage: number): ItemRow => ({
 export class ItemsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  // 숨기지 않은 품목, 만든 순서
-  async list(storeId: string): Promise<ItemRow[]> {
+  // 구매 필요 판정의 DB 조건 한 곳. need 필터, counts.need, 구매 필요 목록이 공유
+  private needWhere(): Prisma.ItemWhereInput {
+    return { currentQty: { lt: this.prisma.item.fields.baseQty } };
+  }
+
+  // 숨기지 않은 품목을 필터·검색 적용해 한 페이지씩, 만든 순서. page 초과 시 마지막 페이지로 맞춤
+  async list(storeId: string, filter: ItemFilter, q: string, page: number): Promise<ItemPage> {
+    const base: Prisma.ItemWhereInput = { storeId, hiddenAt: null };
+    const where: Prisma.ItemWhereInput = {
+      ...base,
+      ...(filter === 'need' ? this.needWhere() : {}),
+      ...(q ? { name: { contains: q, mode: 'insensitive' } } : {}),
+    };
+    const [total, all, need] = await Promise.all([
+      this.prisma.item.count({ where }),
+      this.prisma.item.count({ where: base }),
+      this.prisma.item.count({ where: { ...base, ...this.needWhere() } }),
+    ]);
+    const actualPage = Math.min(page, Math.max(1, Math.ceil(total / PAGE_SIZE)));
     const items = await this.prisma.item.findMany({
-      where: { storeId, hiddenAt: null },
+      where,
       orderBy: { createdAt: 'asc' },
+      skip: (actualPage - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
     });
     const usage = await this.usageByItem(
       this.prisma,
       items.map((i) => i.id),
     );
-    return items.map((i) => toRow(i, usage.get(i.id) ?? 0));
+    return {
+      items: items.map((i) => toRow(i, usage.get(i.id) ?? 0)),
+      page: actualPage,
+      pageSize: PAGE_SIZE,
+      total,
+      counts: { all, need },
+    };
   }
 
   // 숨기지 않은 품목 중 남은 수량이 기준 미만인 것, 만든 순서
   async purchaseList(storeId: string): Promise<PurchaseItem[]> {
     const items = await this.prisma.item.findMany({
-      where: { storeId, hiddenAt: null },
+      where: { storeId, hiddenAt: null, ...this.needWhere() },
       orderBy: { createdAt: 'asc' },
     });
-    return items
-      .filter((i) => i.currentQty < i.baseQty)
-      .map((i) => ({
-        id: i.id,
-        name: i.name,
-        unit: i.unit,
-        currentQty: i.currentQty,
-        baseQty: i.baseQty,
-        needQty: needQtyOf(i),
-      }));
+    return items.map((i) => ({
+      id: i.id,
+      name: i.name,
+      unit: i.unit,
+      currentQty: i.currentQty,
+      baseQty: i.baseQty,
+      needQty: needQtyOf(i),
+    }));
   }
 
   // 생성은 StockLog 없음

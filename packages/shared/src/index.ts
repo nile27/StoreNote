@@ -24,5 +24,5 @@ export type {
   ScheduleDayWorker,
   ScheduleWeekCard,
 } from './types/schedule.js';
-export type { ItemInput, ItemRow, ItemUpdateInput, PurchaseItem } from './types/item.js';
+export type { ItemFilter, ItemInput, ItemPage, ItemRow, ItemUpdateInput, PurchaseItem } from './types/item.js';
 export { validateItemInput } from './validation/item.js';
