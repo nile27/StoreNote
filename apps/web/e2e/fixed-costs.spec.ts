@@ -147,7 +147,8 @@ test.describe('고정비 화면 (06-2)', () => {
 
     await selects(page).nth(0).selectOption({ label: '매일' });
     await expect(selects(page)).toHaveCount(1);
-    await expect(editRow(page).getByText('매일', { exact: true })).toBeVisible();
+    // 주기 select 의 <option>매일</option> 은 제외, 발생일 자리 글자만
+    await expect(editRow(page).getByText('매일', { exact: true }).and(page.locator(':not(option)'))).toBeVisible();
 
     await selects(page).nth(0).selectOption({ label: '매월' });
     await expect(selects(page)).toHaveCount(2);
@@ -276,6 +277,6 @@ test.describe('고정비 화면 (06-2)', () => {
     const dash = page.getByRole('link', { name: '대시보드', exact: true });
     await expect(dash).toHaveAttribute('aria-current', 'page');
     await expect(dash).toHaveClass(UNDERLINE);
-    await expect(page.getByRole('link', { name: '정시 스케줄표', exact: true })).not.toHaveClass(UNDERLINE);
+    await expect(page.getByRole('main').getByRole('navigation').getByRole('link', { name: '정시 스케줄표', exact: true })).not.toHaveClass(UNDERLINE);
   });
 });

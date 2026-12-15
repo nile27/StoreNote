@@ -221,6 +221,7 @@ describe('일별 입력 API (e2e)', () => {
         sales: [],
         expenses: [],
         summary: { salesTotal: 0, expenseTotal: 0, net: 0 },
+        expenseParts: { other: 0, fixedCost: 0, labor: 0 },
       });
     });
 
