@@ -60,12 +60,12 @@ REST API 50개. 매장 안의 요청은 모두 `/api/stores/:storeId/...` 아래
 
 | 메서드 | 경로 | 하는 일 | 요구사항 | 화면 |
 | --- | --- | --- | --- | --- |
-| GET | …/finance/days/:date | 그날 매출 줄, 기타 지출 줄, 요약(고정비·인건비 포함) | REQ-SAL-01-01 | FIN-04 |
+| GET | …/finance/days/:date | `{ date, sales, expenses, summary: { salesTotal, expenseTotal, net } }`. 줄은 만든 순서. 요약은 고정비·인건비 포함 (6-1 은 기타 지출만, 6-2 에서 추가) | REQ-SAL-01-01 | FIN-04 |
 | POST | …/sales | {saleDate, channelName, amount} | REQ-SAL-01-02 | FIN-04 |
-| PATCH | …/sales/:id | {channelName?, amount?, version} | REQ-SAL-01-02 | FIN-07 |
+| PATCH | …/sales/:id | {channelName, amount, version} (날짜는 안 바뀜) | REQ-SAL-01-02 | FIN-07 |
 | DELETE | …/sales/:id | 매출 줄 삭제 | REQ-SAL-01-04 | MOD-FIN-04 |
 | POST | …/expenses | {expenseDate, name, amount} | REQ-SAL-01-03 | FIN-04 |
-| PATCH | …/expenses/:id | {name?, amount?, version} | REQ-SAL-01-03 | FIN-07 |
+| PATCH | …/expenses/:id | {name, amount, version} (날짜는 안 바뀜) | REQ-SAL-01-03 | FIN-07 |
 | DELETE | …/expenses/:id | 지출 줄 삭제 | REQ-SAL-01-04 | MOD-FIN-04 |
 | GET | …/finance/months/:month | 날마다 순수익, 주 합계, 비율과 지난달 비교 | REQ-SAL-02-01, 04 | FIN-01, FIN-02 |
 | GET | …/finance/months/:month/expenses | 직접 입력 지출 목록, 합계 두 줄 | REQ-SAL-02-03 | FIN-03 |
