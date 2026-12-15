@@ -4,6 +4,8 @@ import { LandingPage } from './pages/auth/LandingPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { LogoutPage } from './pages/auth/LogoutPage'
 import { StoreLayout } from './components/common/StoreLayout'
+import { FinanceDayPage } from './pages/finance/FinanceDayPage'
+import { FinancePage, FinanceToday } from './pages/finance/FinancePage'
 import { InventoryPage } from './pages/inventory/InventoryPage'
 import { DashboardPage } from './pages/schedule/DashboardPage'
 import { SchedulePage } from './pages/schedule/SchedulePage'
@@ -36,7 +38,16 @@ export const router = createBrowserRouter([
             ],
           },
           { path: 'inventory', element: <InventoryPage /> },
-          { path: 'finance', element: null },
+          {
+            path: 'finance',
+            element: <FinancePage />,
+            children: [
+              { index: true, element: <FinanceToday /> },
+              // 고정비 화면은 6-2
+              { path: 'fixed', element: null },
+              { path: ':date', element: <FinanceDayPage /> },
+            ],
+          },
           { path: 'calendar', element: null },
         ],
       },

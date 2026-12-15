@@ -13,7 +13,7 @@ export type {
   WeeklySummary,
   WeeklySummaryStaff,
 } from './types/shift.js';
-export { validateShiftInput } from './validation/shift.js';
+export { isRealDate, validateShiftInput } from './validation/shift.js';
 export type { WorkChangeInput, WorkChangeItem, WorkChangeUpdateInput } from './types/work-change.js';
 export { validateWorkChangeInput } from './validation/work-change.js';
 export type {
@@ -26,3 +26,19 @@ export type {
 } from './types/schedule.js';
 export type { ItemFilter, ItemInput, ItemPage, ItemRow, ItemUpdateInput, PurchaseItem } from './types/item.js';
 export { validateItemInput } from './validation/item.js';
+export type {
+  DaySummary,
+  ExpenseInput,
+  ExpenseRow,
+  ExpenseUpdateInput,
+  FinanceDay,
+  SaleInput,
+  SaleRow,
+  SaleUpdateInput,
+} from './types/finance.js';
+export {
+  validateExpenseInput,
+  validateExpenseUpdateInput,
+  validateSaleInput,
+  validateSaleUpdateInput,
+} from './validation/finance.js';

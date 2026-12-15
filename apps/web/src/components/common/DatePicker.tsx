@@ -4,18 +4,23 @@ import { formatKoreanDate, parseIso, toIso } from '../../lib/date'
 const HEADS = ['월', '화', '수', '목', '금', '토', '일']
 
 // CMP-02 공통 날짜 고르기. 칸 아래로 펼침, "선택" 으로 확정. minDate 앞 날짜는 비활성
+// 날짜 제목 모양(손익 일별 입력): label 없이 trigger 로 버튼 모양·글자를 바꾸고, 달력은 떠서 표시
 export function DatePicker({
   label,
   value,
   minDate,
   today,
   onChange,
+  trigger,
+  disabled,
 }: {
-  label: string
+  label?: string
   value: string
   minDate?: string
   today: string
   onChange: (iso: string) => void
+  trigger?: { text: string; className: string }
+  disabled?: boolean
 }) {
   const id = useId()
   const [open, setOpen] = useState(false)
@@ -48,20 +53,28 @@ export function DatePicker({
   ]
 
   return (
-    <div>
-      <label className="mb-1 block text-caption text-ink-tertiary" htmlFor={id}>
-        {label}
-      </label>
+    <div className={trigger ? 'relative' : undefined}>
+      {label && (
+        <label className="mb-1 block text-caption text-ink-tertiary" htmlFor={id}>
+          {label}
+        </label>
+      )}
       <button
         id={id}
         type="button"
-        className="h-button w-full rounded-button border border-line-strong bg-surface px-4 text-left text-body text-ink"
+        disabled={disabled}
+        className={
+          trigger?.className ??
+          'h-button w-full rounded-button border border-line-strong bg-surface px-4 text-left text-body text-ink'
+        }
         onClick={toggle}
       >
-        {formatKoreanDate(value)}
+        {trigger?.text ?? formatKoreanDate(value)}
       </button>
       {open && (
-        <div className="mt-2 rounded-card border border-line bg-surface p-4">
+        <div
+          className={`rounded-card border border-line bg-surface p-4 ${trigger ? 'absolute left-0 top-full z-20 mt-2 w-[320px] shadow-lg' : 'mt-2'}`}
+        >
           <div className="mb-2 flex items-center justify-between">
             <button type="button" aria-label="이전 달" className="px-2 text-ink-tertiary" onClick={() => moveMonth(-1)}>
               ‹

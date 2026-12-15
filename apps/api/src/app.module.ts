@@ -7,6 +7,7 @@ import { ShiftsModule } from './modules/shifts/shifts.module.js';
 import { WorkChangesModule } from './modules/work-changes/work-changes.module.js';
 import { ScheduleModule } from './modules/schedule/schedule.module.js';
 import { ItemsModule } from './modules/inventory/items.module.js';
+import { FinanceModule } from './modules/finance/finance.module.js';
 import { HealthController } from './modules/health/health.controller.js';
 
 @Module({
@@ -19,6 +20,7 @@ import { HealthController } from './modules/health/health.controller.js';
     WorkChangesModule,
     ScheduleModule,
     ItemsModule,
+    FinanceModule,
   ],
   controllers: [HealthController],
 })
