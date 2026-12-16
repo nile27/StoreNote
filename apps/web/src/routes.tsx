@@ -14,7 +14,7 @@ import { DashboardPage } from './pages/schedule/DashboardPage'
 import { SchedulePage } from './pages/schedule/SchedulePage'
 import { WeeklySchedulePage } from './pages/schedule/WeeklySchedulePage'
 import { WorkChangesPage } from './pages/schedule/WorkChangesPage'
-import { StoreHomePage } from './pages/stores/StoreHomePage'
+import { HomePage } from './pages/home/HomePage'
 import { StoreListPage } from './pages/stores/StoreListPage'
 
 export const router = createBrowserRouter([
@@ -30,7 +30,7 @@ export const router = createBrowserRouter([
         element: <StoreLayout />,
         // 스케줄표·재고·손익·일정 본문은 각 작업에서 구현
         children: [
-          { index: true, element: <StoreHomePage /> },
+          { index: true, element: <HomePage /> },
           {
             path: 'schedule',
             element: <SchedulePage />,

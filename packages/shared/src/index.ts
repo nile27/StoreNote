@@ -63,3 +63,4 @@ export type {
   ScheduleUpdateInput,
 } from './types/schedule.js';
 export { validateScheduleInput } from './validation/schedule.js';
+export type { HomeMonthBar, HomeSummary } from './types/home.js';

@@ -26,8 +26,9 @@ export class SchedulesService {
   constructor(private readonly prisma: PrismaService) {}
 
   // 일정마다 오늘 이후 첫 회차, 묶음·개수는 서버 계산
-  async list(storeId: string): Promise<ScheduleList> {
-    const today = todayInSeoul();
+  // todayIso 를 안 주면 서버 오늘 (홈은 같은 날짜를 넘겨 일관성 유지)
+  async list(storeId: string, todayIso: string = iso(todayInSeoul())): Promise<ScheduleList> {
+    const today = toDate(todayIso);
     // 완료 기록은 다음 회차(오늘 이후) 비교에만 쓰므로 오늘 이후만 읽음
     const schedules = await this.prisma.schedule.findMany({
       where: { storeId },
