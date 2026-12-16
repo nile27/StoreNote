@@ -400,6 +400,26 @@ describe('일정 API (e2e)', () => {
       expect(saved?.version).toBe(1);
     });
 
+    it('7: POST 연도 범위 밖(0050-03-01, 1999-12-31, 2100-01-01) → 400 VALIDATION_FAILED, 생성 없음', async () => {
+      for (const startDate of ['0050-03-01', '1999-12-31', '2100-01-01']) {
+        const res = await post(storeA, body('이름', startDate)).expect(400);
+        expect(res.body.code).toBe('VALIDATION_FAILED');
+      }
+      expect(await prisma.schedule.count({ where: { storeId: storeA } })).toBe(0);
+    });
+
+    it('9: PATCH 연도 범위 밖(0050-03-01, 2100-01-01) → 400, 값 안 바뀜·version 그대로', async () => {
+      const s = await mk(storeA, '원본', today);
+      for (const startDate of ['0050-03-01', '2100-01-01']) {
+        const res = await patch(storeA, s.id, { ...body('이름', startDate), version: 1 }).expect(400);
+        expect(res.body.code).toBe('VALIDATION_FAILED');
+      }
+      const saved = await prisma.schedule.findUnique({ where: { id: s.id } });
+      expect(saved?.title).toBe('원본');
+      expect(saved?.startDate.toISOString().slice(0, 10)).toBe(today);
+      expect(saved?.version).toBe(1);
+    });
+
     it('9: version 없음·숫자 아님 → 400', async () => {
       const s = await mk(storeA, '원본', today);
       await patch(storeA, s.id, body('이름', today)).expect(400);

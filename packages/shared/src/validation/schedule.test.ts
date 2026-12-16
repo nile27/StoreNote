@@ -51,6 +51,20 @@ describe('validateScheduleInput', () => {
     }
   });
 
+  it('5: 연도 범위 2000~2099: 2000-01-01·2099-12-31 통과', () => {
+    for (const startDate of ['2000-01-01', '2099-12-31']) {
+      expect(validateScheduleInput({ ...base, startDate }).ok).toBe(true);
+    }
+  });
+
+  it('5: 연도 범위 밖(1999-12-31, 2100-01-01, 0050-03-01) 실패 "날짜를 골라 주세요."', () => {
+    for (const startDate of ['1999-12-31', '2100-01-01', '0050-03-01']) {
+      const r = validateScheduleInput({ ...base, startDate });
+      expect(r.ok).toBe(false);
+      expect(messages(r)).toContain(DATE_MESSAGE);
+    }
+  });
+
   it('5: 윤년 2월 29일 통과, 평년 2월 29일 실패', () => {
     expect(validateScheduleInput({ ...base, startDate: '2028-02-29' }).ok).toBe(true);
     expect(validateScheduleInput({ ...base, startDate: '2027-02-29' }).ok).toBe(false);

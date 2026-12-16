@@ -246,6 +246,37 @@ test.describe('일정 화면 (07-1)', () => {
     await page.screenshot({ path: `${SHOT_DIR}/schedules-page.png`, fullPage: true });
   });
 
+  test('15: 수정 모달이 열린 채 남이 먼저 수정 + 목록 다시 불러옴 → 저장 시 409 안내, 남의 수정 안 덮어씀', async ({ page }) => {
+    await apiAddSchedule(page, storeId, { title: '서류 제출', startDate: todayIso(), repeat: 'ONCE' });
+    await openCalendar(page, storeId);
+    await page.getByRole('button', { name: '수정', exact: true }).click();
+    const dialog = editDialog(page);
+    await expect(nameInput(dialog)).toHaveValue('서류 제출');
+
+    // 다른 곳에서 먼저 수정 (version 1 → 2)
+    const list = await page.request.get(`/api/stores/${storeId}/schedules`);
+    const body = (await list.json()) as { today: { id: string; version: number }[] };
+    const id = body.today[0].id;
+    const patched = await page.request.patch(`/api/stores/${storeId}/schedules/${id}`, {
+      data: { title: '남이 바꿈', startDate: todayIso(), repeat: 'ONCE', version: body.today[0].version },
+    });
+    expect(patched.status()).toBe(200);
+
+    // 탭 복귀(visibilitychange) 로 목록 재조회. 모달 뒤 목록에 새 이름이 들어와야 함
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
+    await expect(page.getByText('남이 바꿈', { exact: true })).toBeAttached();
+
+    await nameInput(dialog).fill('내가 바꿈');
+    await saveButton(dialog).click();
+
+    await expect(dialog.getByText('다른 곳에서 먼저 바뀌었어요. 최신 내용으로 다시 불러왔어요.')).toBeVisible();
+    await expect(dialog).toBeVisible();
+    const after = (await (await page.request.get(`/api/stores/${storeId}/schedules`)).json()) as {
+      today: { title: string; version: number }[];
+    };
+    expect(after.today[0]).toMatchObject({ title: '남이 바꿈', version: 2 });
+  });
+
   test('11: 지난 한 번 일정만 있으면 빈 상태 아님, 카드는 그대로·목록은 소제목 없이 비움', async ({ page }) => {
     const past = new Date(`${todayIso()}T00:00:00Z`);
     past.setUTCDate(past.getUTCDate() - 3);
