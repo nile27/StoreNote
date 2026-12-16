@@ -5,8 +5,9 @@ import { LoginPage } from './pages/auth/LoginPage'
 import { LogoutPage } from './pages/auth/LogoutPage'
 import { StoreLayout } from './components/common/StoreLayout'
 import { FinanceDayPage } from './pages/finance/FinanceDayPage'
+import { MonthlyFinancePage } from './pages/finance/MonthlyFinancePage'
 import { FixedCostPage } from './pages/finance/FixedCostPage'
-import { FinancePage, FinanceToday } from './pages/finance/FinancePage'
+import { FinancePage } from './pages/finance/FinancePage'
 import { InventoryPage } from './pages/inventory/InventoryPage'
 import { DashboardPage } from './pages/schedule/DashboardPage'
 import { SchedulePage } from './pages/schedule/SchedulePage'
@@ -43,7 +44,7 @@ export const router = createBrowserRouter([
             path: 'finance',
             element: <FinancePage />,
             children: [
-              { index: true, element: <FinanceToday /> },
+              { index: true, element: <MonthlyFinancePage /> },
               { path: 'fixed', element: <FixedCostPage /> },
               { path: ':date', element: <FinanceDayPage /> },
             ],

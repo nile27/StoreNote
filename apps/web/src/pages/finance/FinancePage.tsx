@@ -1,7 +1,6 @@
-import { Navigate, NavLink, Outlet, useLocation, useParams } from 'react-router'
-import { seoulToday } from '../../lib/date'
+import { NavLink, Outlet, useLocation, useParams } from 'react-router'
 
-// 손익 탭 2개. "월별 손익" 은 6-3 전까지 오늘 일별 입력으로 이동
+// 손익 탭 2개
 export function FinancePage() {
   const { storeId = '' } = useParams()
   const { pathname } = useLocation()
@@ -25,10 +24,4 @@ export function FinancePage() {
       <Outlet />
     </main>
   )
-}
-
-// /finance → 오늘(서울) 일별 입력
-export function FinanceToday() {
-  const { storeId = '' } = useParams()
-  return <Navigate to={`/stores/${storeId}/finance/${seoulToday()}`} replace />
 }
