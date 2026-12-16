@@ -37,7 +37,7 @@
   - version 불일치 409 (기존 문구), 다른 매장·없는 일정 404
 - 입력 검사 `validateScheduleInput(input)` (`packages/shared/src/validation/schedule.ts`, 서버 400·화면 저장 잠금 공용)
   - title: 앞뒤 공백 제거, 빈 값 "일정 이름을 입력해 주세요.", 30자 초과 "일정 이름은 30자까지 입력할 수 있어요."
-  - startDate: `isRealDate` 아니면 "날짜를 골라 주세요."
+  - startDate: `isRealDate` 아니거나 연도가 2000~2099 밖이면 "날짜를 골라 주세요."
   - repeat: 네 값 외 "반복을 골라 주세요."
 - 타입 `packages/shared/src/types/schedule.ts`
 

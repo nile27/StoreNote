@@ -54,3 +54,12 @@ export {
 } from './validation/finance.js';
 export type { CostCycle, FixedCostInput, FixedCostRow, FixedCostUpdateInput } from './types/fixed-cost.js';
 export { validateFixedCostInput } from './validation/fixed-cost.js';
+export type {
+  RepeatRule,
+  ScheduleInput,
+  ScheduleItem,
+  ScheduleList,
+  ScheduleRow,
+  ScheduleUpdateInput,
+} from './types/schedule.js';
+export { validateScheduleInput } from './validation/schedule.js';

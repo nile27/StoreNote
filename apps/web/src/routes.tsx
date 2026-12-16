@@ -4,6 +4,7 @@ import { LandingPage } from './pages/auth/LandingPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { LogoutPage } from './pages/auth/LogoutPage'
 import { StoreLayout } from './components/common/StoreLayout'
+import { CalendarPage } from './pages/calendar/CalendarPage'
 import { FinanceDayPage } from './pages/finance/FinanceDayPage'
 import { MonthlyFinancePage } from './pages/finance/MonthlyFinancePage'
 import { FixedCostPage } from './pages/finance/FixedCostPage'
@@ -49,7 +50,7 @@ export const router = createBrowserRouter([
               { path: ':date', element: <FinanceDayPage /> },
             ],
           },
-          { path: 'calendar', element: null },
+          { path: 'calendar', element: <CalendarPage /> },
         ],
       },
     ],
