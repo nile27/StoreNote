@@ -183,7 +183,7 @@ describe('홈 요약 API (e2e)', () => {
       );
     });
 
-    it('4: 이번 달 net 최대면 이번 달 barRatio 1, 다른 달은 net ÷ 최대 (소수 그대로), 음수 달은 0', async () => {
+    it('4: 이번 달 net 최대면 이번 달 barRatio 1, 다른 달은 |net| ÷ 최대 |net| (소수 그대로), 음수 달도 |net| 기준', async () => {
       await mkSale(storeA, today, '매장', 1000000);
       await mkSale(storeA, `${shiftMonth(thisMonth, -1)}-01`, '매장', 300000);
       await mkSale(storeA, `${shiftMonth(thisMonth, -2)}-01`, '매장', 100000);
@@ -198,16 +198,30 @@ describe('홈 요약 API (e2e)', () => {
       expect(by(-1).barRatio).toBeCloseTo(0.3, 10);
       expect(by(-2).barRatio).toBeCloseTo(0.1, 10);
       expect(by(-3).net).toBe(-50000);
-      expect(by(-3).barRatio).toBe(0);
+      expect(by(-3).barRatio).toBeCloseTo(0.05, 10);
       expect(by(-4).barRatio).toBe(0);
       expect(by(-5).barRatio).toBe(0);
     });
 
-    it('4: 양수 net 이 하나도 없으면 모두 barRatio 0', async () => {
+    it('4: 적자만 있는 달이 있으면 그 달 barRatio 1 (지난달 -50,000, 나머지 0)', async () => {
       await mkExpense(storeA, `${shiftMonth(thisMonth, -1)}-01`, '적자', 50000);
       const r = await home();
-      expect(r.months.map((m) => m.barRatio)).toEqual([0, 0, 0, 0, 0, 0]);
       expect(r.months[4].net).toBe(-50000);
+      expect(r.months.map((m) => m.barRatio)).toEqual([0, 0, 0, 0, 1, 0]);
+    });
+
+    it('4: 이번 달 -500,000 이 가장 크면 이번 달 barRatio 1, 지난달 +100,000 은 0.2', async () => {
+      await mkExpense(storeA, today, '큰 지출', 500000);
+      await mkSale(storeA, `${shiftMonth(thisMonth, -1)}-01`, '매장', 100000);
+      const r = await home();
+      expect(r.months[5].net).toBe(-500000);
+      expect(r.months[5].barRatio).toBe(1);
+      expect(r.months[4].barRatio).toBeCloseTo(0.2, 10);
+    });
+
+    it('4: 6개월 모두 net 0 이면 barRatio 모두 0', async () => {
+      const r = await home();
+      expect(r.months.map((m) => m.barRatio)).toEqual([0, 0, 0, 0, 0, 0]);
     });
   });
 

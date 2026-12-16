@@ -159,6 +159,62 @@ test.describe('홈 요약 화면 (07-2)', () => {
     await page.screenshot({ path: `${SHOT_DIR}/home-empty.png`, fullPage: true });
   });
 
+  test('9: 0 표시 색: "0건"·쓴 돈 "0원" 은 회색 (기존 회색 글자 text-ink-tertiary 와 같은 색)', async ({ page }) => {
+    await openHome(page, storeId);
+
+    const gray = await page.getByText('확인 필요한 항목', { exact: true }).evaluate((el) => getComputedStyle(el).color);
+    const color = (loc: ReturnType<Page['getByText']>) => loc.evaluate((el) => getComputedStyle(el).color);
+    const profit = card(page, '손익 요약', '이번 달 쓴 돈 (지출)');
+    const expenseRow = profit.getByText('이번 달 쓴 돈 (지출)', { exact: true }).locator('xpath=..');
+
+    expect(await color(page.getByText('0건', { exact: true }))).toBe(gray);
+    expect(await color(expenseRow.getByText('0원', { exact: true }))).toBe(gray);
+  });
+
+  test('9: 0 이 아니면 색 유지: "2건" 은 회색 아님, 쓴 돈 "-N원" 은 빨강 (회색 아님)', async ({ page }) => {
+    await apiOk(page, `/api/stores/${storeId}/expenses`, { expenseDate: todayIso(), name: '포장재', amount: 30000 });
+    await apiOk(page, `/api/stores/${storeId}/items`, { name: '깍두기', unit: 'kg', baseQty: 20, currentQty: 6 });
+    await apiOk(page, `/api/stores/${storeId}/items`, { name: '포장 용기', unit: '개', baseQty: 200, currentQty: 20 });
+    await openHome(page, storeId);
+
+    const gray = await page.getByText('확인 필요한 항목', { exact: true }).evaluate((el) => getComputedStyle(el).color);
+    const colorOf = (text: string) =>
+      page.getByText(text, { exact: true }).first().evaluate((el) => getComputedStyle(el).color);
+    // 이번 달 순수익 카드에도 같은 금액이 있어 쓴 돈은 손익 요약 카드 안에서 찾음
+    const expenseColor = card(page, '손익 요약', '이번 달 쓴 돈 (지출)')
+      .getByText('-30,000원', { exact: true })
+      .evaluate((el) => getComputedStyle(el).color);
+    expect(await colorOf('2건')).not.toBe(gray);
+    expect(await expenseColor).not.toBe(gray);
+    // 빨강은 "14kg 구매 필요" 와 같은 위험 색
+    expect(await expenseColor).toBe(await colorOf('14kg 구매 필요'));
+  });
+
+  // 막대 요소 가정: 막대 6개 각각 data-testid="month-bar" (순서 = months 순서, 오래된 달 → 이번 달)
+  test('8: 적자 달 막대는 빨간색, 흑자 달 막대는 빨간색 아님, 적자 달 막대 높이가 가장 큼', async ({ page }) => {
+    const [y, m] = parts();
+    const last = new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 10);
+    await apiOk(page, `/api/stores/${storeId}/sales`, { saleDate: last, channelName: '매장', amount: 100000 });
+    await apiOk(page, `/api/stores/${storeId}/expenses`, { expenseDate: todayIso(), name: '큰 지출', amount: 500000 });
+    await openHome(page, storeId);
+
+    const bars = page.locator('[data-testid="month-bar"]');
+    await expect(bars).toHaveCount(6);
+    const bg = (i: number) => bars.nth(i).evaluate((el) => getComputedStyle(el).backgroundColor);
+    const height = (i: number) => bars.nth(i).evaluate((el) => el.getBoundingClientRect().height);
+    // 위험 색 기준: 쓴 돈 "-500,000원" 글자색
+    const danger = await card(page, '손익 요약', '이번 달 쓴 돈 (지출)')
+      .getByText('-500,000원', { exact: true })
+      .evaluate((el) => getComputedStyle(el).color);
+
+    expect(await bg(5)).toBe(danger);
+    expect(await bg(4)).not.toBe(danger);
+    expect(await bg(3)).not.toBe(danger);
+    // 이번 달 |net| 500,000 이 최대(비율 1), 지난달 100,000(비율 0.2)
+    expect(await height(5)).toBeGreaterThan(await height(4));
+    expect(await height(5)).toBeGreaterThan(5 * (await height(4)) * 0.9 - 8);
+  });
+
   test('10: "오늘 매출·지출 입력"(위쪽·손익 요약) → FIN-04 오늘', async ({ page }) => {
     await openHome(page, storeId);
     const buttons = action(page, '오늘 매출·지출 입력');
