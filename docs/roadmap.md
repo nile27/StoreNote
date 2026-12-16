@@ -39,9 +39,9 @@
 
 ## 6. 손익
 
-- [~] 6-1 일별 입력 (매출·지출 줄 안 입력, 삭제, 날짜 이동, 날짜 고르기) — REQ-SAL-01-01~05 / FIN-04, 07, MOD-FIN-04, CMP-02 — `specs/06-1-finance-day.md` — `feat/6-finance`
-- [~] 6-2 고정비 (줄 안 추가·수정, 삭제, 자동 지출 계산) — REQ-SAL-02-06~09 / FIN-05, 06, 08, MOD-FIN-03 — `specs/06-2-fixed-costs.md` — `feat/6-finance`
-- [~] 6-3 월별 손익 (달력, 표·엑셀, 지출 내역, 비율 비교, 달 고르기) — REQ-SAL-02-01~05 / FIN-01~03, CMP-03 — `specs/06-3-finance-month.md` — `feat/6-finance`
+- [x] 6-1 일별 입력 (매출·지출 줄 안 입력, 삭제, 날짜 이동, 날짜 고르기) — REQ-SAL-01-01~05 / FIN-04, 07, MOD-FIN-04, CMP-02 — `specs/06-1-finance-day.md` — PR #14
+- [x] 6-2 고정비 (줄 안 추가·수정, 삭제, 자동 지출 계산) — REQ-SAL-02-06~09 / FIN-05, 06, 08, MOD-FIN-03 — `specs/06-2-fixed-costs.md` — PR #14
+- [x] 6-3 월별 손익 (달력, 표·엑셀, 지출 내역, 비율 비교, 달 고르기) — REQ-SAL-02-01~05 / FIN-01~03, CMP-03 — `specs/06-3-finance-month.md` — PR #14
 
 ## 7. 일정·홈
 
