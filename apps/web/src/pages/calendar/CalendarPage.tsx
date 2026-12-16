@@ -30,8 +30,13 @@ export function CalendarPage() {
   const remove = useDeleteSchedule(storeId, target?.id ?? '')
   const [deleteError, setDeleteError] = useState<string | null>(null)
 
-  if (query.isError && !data) return <p className="text-body text-danger-strong">{ERROR_MESSAGE}</p>
-  if (!data) return null
+  if (!data) {
+    return (
+      <main className="mx-auto max-w-[1200px] px-6 py-8">
+        {query.isError && <p className="text-body text-danger-strong">{ERROR_MESSAGE}</p>}
+      </main>
+    )
+  }
 
   const close = () => {
     setEditing(null)
@@ -74,7 +79,7 @@ export function CalendarPage() {
 
   if (!data.hasAny) {
     return (
-      <>
+      <main className="mx-auto max-w-[1200px] px-6 py-8">
         <h1 className="text-[22px] font-bold text-ink">일정</h1>
         <section className="mx-auto mt-16 max-w-[520px] rounded-card border border-line bg-surface px-6 py-8 text-center">
           <svg
@@ -103,12 +108,12 @@ export function CalendarPage() {
           </button>
         </section>
         {modal}
-      </>
+      </main>
     )
   }
 
   return (
-    <>
+    <main className="mx-auto max-w-[1200px] px-6 py-8">
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-[22px] font-bold text-ink">일정</h1>
         <button
@@ -136,6 +141,6 @@ export function CalendarPage() {
       </section>
       {modal}
       {confirm}
-    </>
+    </main>
   )
 }
