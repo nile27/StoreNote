@@ -18,7 +18,7 @@ export function SchedulePage() {
             to={t.path}
             end
             className={({ isActive }) =>
-              `px-1 pb-2 text-body font-bold ${isActive ? 'text-primary' : 'text-ink-secondary'}`
+              `px-1 text-body font-bold ${isActive ? 'border-b-2 border-primary pb-2 text-primary' : 'pb-[10px] text-ink-secondary'}`
             }
           >
             {t.label}
