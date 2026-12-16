@@ -80,9 +80,9 @@ REST API 50개. 매장 안의 요청은 모두 `/api/stores/:storeId/...` 아래
 
 | 메서드 | 경로 | 하는 일 | 요구사항 | 화면 |
 | --- | --- | --- | --- | --- |
-| GET | …/schedules?from=&to= | 기간 안 회차 목록(반복 펼친 것), 완료 여부 | REQ-CAL-01-02 | CAL-01 |
+| GET | …/schedules | 일정마다 오늘 이후 첫 회차, 오늘·이번 주·이후 묶음, 개수 `{ counts, today, thisWeek, later, hasAny }` | REQ-CAL-01-02 | CAL-01 |
 | POST | …/schedules | {title, startDate, repeat} | REQ-CAL-01-01 | MOD-CAL-01 |
-| PATCH | …/schedules/:id | {title?, startDate?, repeat?, version} | REQ-CAL-01-04 | MOD-CAL-02 |
+| PATCH | …/schedules/:id | {title, startDate, repeat, version} (모든 회차에 적용) | REQ-CAL-01-04 | MOD-CAL-02 |
 | DELETE | …/schedules/:id | 일정 삭제 (반복이면 전부) | REQ-CAL-01-05 | MOD-CAL-03 |
 | PUT | …/schedules/:id/done/:date | 그 회차 완료 | REQ-CAL-01-03 | CAL-01 |
 | DELETE | …/schedules/:id/done/:date | 완료 취소 | REQ-CAL-01-03 | CAL-01 |
