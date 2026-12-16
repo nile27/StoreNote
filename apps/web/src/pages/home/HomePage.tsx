@@ -98,7 +98,8 @@ export function HomePage() {
             {data.months.map((m, i) => (
               <div key={m.month} className="flex h-full flex-1 flex-col justify-end">
                 <div
-                  className={`min-h-1 rounded-button ${i === data.months.length - 1 ? 'bg-primary' : 'bg-line'}`}
+                  data-testid="month-bar"
+                  className={`min-h-1 rounded-button ${m.net < 0 ? 'bg-danger' : i === data.months.length - 1 ? 'bg-primary' : 'bg-line'}`}
                   style={{ height: `${m.barRatio * 100}%` }}
                 />
               </div>
@@ -123,7 +124,7 @@ export function HomePage() {
           </div>
           <div className={`${cardClass} flex-1`}>
             <p className="text-caption text-ink-tertiary">확인 필요한 항목</p>
-            <p className="mt-1 text-[24px] font-bold text-warning-ink">{`${data.purchase.count}건`}</p>
+            <p className={`mt-1 text-[24px] font-bold ${data.purchase.count === 0 ? 'text-ink-tertiary' : 'text-warning-ink'}`}>{`${data.purchase.count}건`}</p>
             <p className="text-caption text-ink-tertiary">구매가 필요한 재고</p>
           </div>
         </div>
@@ -139,7 +140,7 @@ export function HomePage() {
             </li>
             <li className="flex justify-between py-3 text-body text-ink">
               <span>이번 달 쓴 돈 (지출)</span>
-              <span className="font-bold text-danger">
+              <span className={`font-bold ${data.thisMonth.expenseTotal === 0 ? 'text-ink-tertiary' : 'text-danger'}`}>
                 {data.thisMonth.expenseTotal === 0 ? won(0) : `-${won(data.thisMonth.expenseTotal)}`}
               </span>
             </li>

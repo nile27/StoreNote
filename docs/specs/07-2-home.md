@@ -37,7 +37,7 @@
 - 값 규칙
   - `thisMonth` = 이번 달 `MonthOverview` 의 net, salesTotal, expenseTotal 그대로
   - `months` = 이번 달 포함 최근 6개월. label "7월" 형식 (해가 바뀌어도 "1월"). net 은 그 달 월별 손익 net (오늘 이후 제외 규칙 그대로)
-  - `barRatio` = max(net, 0) ÷ (6개월 중 가장 큰 양수 net). 양수 net 이 없으면 모두 0. 소수 그대로 (반올림 안 함)
+  - `barRatio` = |net| ÷ (6개월 중 가장 큰 |net|). 모두 0 이면 모두 0. 소수 그대로 (반올림 안 함). 적자 달은 화면에서 빨간 막대 (12/16 크롬 확인 뒤 사용자 결정, 이전: 음수 달 0)
   - `today.net` = 그날 페이지(FIN-04)의 순수익과 같은 값
   - `purchase` = 구매 필요 목록 전체 (개수 제한 없음), 순서는 purchaseList 그대로. count = items 길이
   - `todayWorkers` = 오늘 근무자 중 결근 아닌 사람만, 순서는 `ScheduleService.day` 그대로. shifts 도 그대로
@@ -46,10 +46,10 @@
 - 화면 (HOM-01 이미지 기준, 위에서 아래로)
   - 제목 "{매장 이름} 오늘 운영 현황", 아래 "12월 10일 목요일 기준" (date 로 만듦)
   - 오른쪽 위 버튼 "오늘 매출·지출 입력" → `/stores/:storeId/finance/{date}`
-  - 카드 "이번 달 순수익": 금액 "6,129,750원", 아래 "매출 − 지출", 막대 6개 (높이 = barRatio, 이번 달 막대만 강조색), 막대 아래 label
+  - 카드 "이번 달 순수익": 금액 "6,129,750원", 아래 "매출 − 지출", 막대 6개 (높이 = barRatio, net 이 음수면 빨간색, 아니면 이번 달만 강조색), 막대 아래 label
   - 카드 "오늘 순수익": 금액, 아래 "오늘 매출 − 오늘 지출"
-  - 카드 "확인 필요한 항목": "{count}건", 아래 "구매가 필요한 재고"
-  - 카드 "손익 요약": 링크 "손익 상세" → `/finance`. 줄 "이번 달 번 돈 (매출)" 금액, 줄 "이번 달 쓴 돈 (지출)" 금액은 앞에 "-" 붙여 빨간색 (예 "-3,294,250원", 0 이면 "0원"). 버튼 "오늘 매출·지출 입력" → FIN-04 오늘
+  - 카드 "확인 필요한 항목": "{count}건" (0 이면 회색, 아니면 주황), 아래 "구매가 필요한 재고"
+  - 카드 "손익 요약": 링크 "손익 상세" → `/finance`. 줄 "이번 달 번 돈 (매출)" 금액, 줄 "이번 달 쓴 돈 (지출)" 금액은 앞에 "-" 붙여 빨간색 (예 "-3,294,250원", 0 이면 회색 "0원"). 버튼 "오늘 매출·지출 입력" → FIN-04 오늘
   - 카드 "재고 현황": count > 0 이면 제목 옆 배지 "구매 필요". 링크 "재고 관리" → `/inventory`. 줄마다 이름, 오른쪽 "{needQty}{unit} 구매 필요" 빨간색 (예 "14kg 구매 필요"). 버튼 "남은 수량 입력" → `/inventory`. 비면 "구매가 필요한 재고가 없어요."
   - 카드 "오늘 스케줄표": 근무자가 있으면 제목 옆 배지 "{N}명 근무". 링크 "주간 근무표" → `/schedule`. 줄마다 이름, 오른쪽 "10:00 ~ 15:00" (근무가 여러 개면 ", " 로 이음). 버튼 "추가·변경 근무 기록" → 홈에서 MOD-SCH-04(`WorkChangeFormModal`) 열기, 날짜 기본값 오늘. 비면 "오늘 근무자가 없어요."
   - 카드 "다가오는 일정": 링크 "전체 일정" → `/calendar`. 줄마다 체크박스(aria-label "{이름} 완료", 7-1 과 같은 PUT/DELETE done), 이름, 오른쪽 날짜 (7-1 `dateText` 재사용, "12월 10일 (목)"). 완료면 이름에 취소선. 버튼 "일정 추가" → 홈에서 MOD-CAL-01(`ScheduleFormModal`) 열기. 비면 "다가오는 일정이 없어요."
@@ -72,7 +72,7 @@
 1. GET home: 남의 매장 404, 로그인 안 하면 401
 2. 데이터 없는 새 매장: thisMonth 0·0·0, months 6개 모두 net 0·barRatio 0, today.net 0, purchase.count 0, todayWorkers [], upcoming []
 3. 오늘 매출 100,000·지출 30,000 입력 → today.net 은 같은 날 `GET …/finance/days/{today}` 의 summary 순수익과 같음, thisMonth 는 `GET …/finance/overview` 의 thisMonth(net·salesTotal·expenseTotal)와 같음 (고정비·인건비 포함 여부까지 일치)
-4. months: 6개, 마지막이 이번 달, label "N월", 이번 달 net 최대이면 이번 달 barRatio 1, 순수익이 음수인 달은 barRatio 0
+4. months: 6개, 마지막이 이번 달, label "N월", 이번 달 |net| 최대이면 이번 달 barRatio 1, 순수익이 음수인 달도 |net| 기준 (예: -500,000 이 최대면 1)
 5. 구매 필요 품목 2개 → purchase.count 2, items 의 needQty·unit 이 purchase-list 와 같음. 숨긴 품목은 안 나옴
 6. 오늘 근무 2명 + 결근 1명 → todayWorkers 2명
 7. 일정 5개 → upcoming 3개, 순서 today → thisWeek → later

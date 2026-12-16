@@ -62,11 +62,18 @@ export class FixedCostsService {
     });
   }
 
-  // endOn = 오늘 (오늘 발생분까지 남음)
+  // 오늘 만든 줄(startOn ≥ 오늘)은 endOn = 어제 (잘못 넣은 오늘 지출 제거),
+  // 이전에 만든 줄은 endOn = 오늘 (오늘 발생분까지 남음)
   async remove(storeId: string, id: string): Promise<void> {
+    const today = todayInSeoul();
+    const created = await this.prisma.fixedCost.updateMany({
+      where: { id, storeId, endOn: null, startOn: { gte: today } },
+      data: { endOn: new Date(today.getTime() - DAY_MS) },
+    });
+    if (created.count > 0) return;
     const { count } = await this.prisma.fixedCost.updateMany({
       where: { id, storeId, endOn: null },
-      data: { endOn: todayInSeoul() },
+      data: { endOn: today },
     });
     if (count === 0) throw new NotFoundException(NOT_FOUND_MESSAGE);
   }

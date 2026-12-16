@@ -7,8 +7,8 @@ export function recentMonths(thisMonth: string): string[] {
   return [-5, -4, -3, -2, -1, 0].map((n) => shiftMonth(thisMonth, n));
 }
 
-// max(net, 0) ÷ 가장 큰 양수 net. 양수가 없으면 모두 0. 반올림 안 함
+// |net| ÷ 6개월 중 가장 큰 |net|. 최대가 0 이면 모두 0. 반올림 안 함
 export function barRatios(nets: number[]): number[] {
-  const max = Math.max(0, ...nets);
-  return nets.map((n) => (max > 0 ? Math.max(n, 0) / max : 0));
+  const max = Math.max(0, ...nets.map(Math.abs));
+  return nets.map((n) => (max > 0 ? Math.abs(n) / max : 0));
 }
