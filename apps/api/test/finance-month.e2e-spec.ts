@@ -181,6 +181,24 @@ describe('월별 손익 API (e2e)', () => {
     });
   });
 
+  // 월 범위: 연도 2000~2099 밖은 400
+  describe('7-1. 월 연도 범위', () => {
+    it.each(['0001-01', '1999-12', '2100-01'])('7-1: :month "%s" → 400 (months·expenses·export)', async (m) => {
+      for (const p of [`/months/${m}`, `/months/${m}/expenses`, `/months/${m}/export`]) {
+        const res = await get(p).expect(400);
+        expect(res.body.code).toBe('VALIDATION_FAILED');
+      }
+    });
+
+    it('7-1: :month "2000-01"·"2099-12" 은 200 (months·expenses·export)', async () => {
+      for (const m of ['2000-01', '2099-12']) {
+        for (const p of [`/months/${m}`, `/months/${m}/expenses`, `/months/${m}/export`]) {
+          await get(p).expect(200);
+        }
+      }
+    });
+  });
+
   // 성공 기준 8
   describe('8. months', () => {
     it('8: 지난달 날짜별 값, 채널 순서, 값 있는 날만, 날짜 순', async () => {

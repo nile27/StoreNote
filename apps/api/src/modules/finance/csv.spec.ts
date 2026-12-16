@@ -66,6 +66,35 @@ describe('toCsv', () => {
     expect(lines(csv)[0]).toBe('날짜,"배민, 본점","a""b",매출 합,지출,순수익');
   });
 
+  it('6: 채널 이름이 = + - @ 탭 CR 로 시작하면 앞에 \' 를 붙임 (수식 인젝션 방지)', () => {
+    for (const name of ['=SUM(A1)', '+1', '-1', '@cmd', '\tx', '\rx']) {
+      const header = toCsv({ ...MONTH, channels: [name, '배민'] }).replace(BOM, '').split('\n')[0];
+      expect(header.startsWith(`날짜,'${name}`) || header.startsWith(`날짜,"'${name}`)).toBe(true);
+    }
+    expect(lines(toCsv({ ...MONTH, channels: ['=SUM(A1)', '배민'] }))[0]).toBe("날짜,'=SUM(A1),배민,매출 합,지출,순수익");
+  });
+
+  it('6: 위험 문자로 시작하고 쉼표·따옴표도 있으면 \' 와 따옴표 감싸기 함께', () => {
+    expect(lines(toCsv({ ...MONTH, channels: ['=A,"B"', '배민'] }))[0]).toBe(`날짜,"'=A,""B""",배민,매출 합,지출,순수익`);
+  });
+
+  it('6: 위험 문자로 시작하지 않는 이름·날짜·소계·합계 라벨·음수 숫자는 그대로', () => {
+    const out = lines(
+      toCsv({
+        ...MONTH,
+        days: [{ date: '2026-12-03', channelAmounts: [0, 0], salesTotal: 0, expenseTotal: 5000, net: -5000 }],
+        weeks: [week(1, '2026-12-01', '2026-12-06', true, [0, 0, 0, 5000, -5000])],
+        total: { channelAmounts: [0, 0], salesTotal: 0, expenseTotal: 5000, net: -5000 },
+      }),
+    );
+    expect(out).toEqual([
+      '날짜,매장,배민,매출 합,지출,순수익',
+      '2026-12-03,0,0,0,5000,-5000',
+      '1주차 소계,0,0,0,5000,-5000',
+      '합계,0,0,0,5000,-5000',
+    ]);
+  });
+
   it('6: 음수 순수익은 −가 아닌 ASCII "-" 정수', () => {
     const csv = toCsv({
       ...MONTH,

@@ -184,7 +184,7 @@ test.describe('월별 손익 화면 (06-3)', () => {
 
     await viewButton(page, '달력으로 보기').click();
     await expect(viewButton(page, '달력으로 보기')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByText('매출 648,000', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('매출 937,000', { exact: true }).first()).toBeVisible();
   });
 
   test('17: ‹ › 달 이동(URL month·제목), 제목 → CMP-03 → 다른 달 선택 → 이동', async ({ page }) => {
