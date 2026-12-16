@@ -49,3 +49,32 @@ export type ScheduleDay = {
   workers: ScheduleDayWorker[]
   notes: WorkChangeItem[]
 }
+
+// 일정(캘린더) 요청·응답 타입 (REQ-CAL-01). 회차·묶음·개수는 서버 계산
+export type RepeatRule = 'ONCE' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
+
+export type ScheduleInput = { title: string; startDate: string; repeat: RepeatRule };
+
+export type ScheduleUpdateInput = ScheduleInput & { version: number };
+
+// 수정·추가 응답
+export type ScheduleRow = { id: string; title: string; startDate: string; repeat: RepeatRule; version: number };
+
+// 다가오는 일정 한 줄. date = 그 회차 날짜
+export type ScheduleItem = {
+  id: string;
+  title: string;
+  repeat: RepeatRule;
+  startDate: string;
+  date: string;
+  done: boolean;
+  version: number;
+};
+
+export type ScheduleList = {
+  counts: { today: number; thisWeek: number };
+  today: ScheduleItem[];
+  thisWeek: ScheduleItem[];
+  later: ScheduleItem[];
+  hasAny: boolean;
+};

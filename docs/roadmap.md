@@ -33,20 +33,20 @@
 
 ## 5. 재고
 
-- [~] 5-1 품목 표, 줄 안 추가·수정, 삭제(숨김), 변화 기록, 월 사용량 — REQ-INV-01-01~04, REQ-INV-02-01, REQ-INV-03-01, REQ-CMN-01-01 / INV-01, 03, 04, MOD-INV-03 — `specs/05-1-items.md` — `feat/5-inventory`
-- [~] 5-2 구매 필요 카드·전체 보기·복사 — REQ-INV-03-02~04 / INV-01, 02, MOD-INV-02 — `specs/05-2-purchase-list.md` — `feat/5-inventory`
-- [~] 5-3 필터·검색·페이지 — REQ-INV-03-05 / INV-02 — `specs/05-3-filter-search-page.md` — `feat/5-inventory`
+- [x] 5-1 품목 표, 줄 안 추가·수정, 삭제(숨김), 변화 기록, 월 사용량 — REQ-INV-01-01~04, REQ-INV-02-01, REQ-INV-03-01, REQ-CMN-01-01 / INV-01, 03, 04, MOD-INV-03 — `specs/05-1-items.md` — PR #12
+- [x] 5-2 구매 필요 카드·전체 보기·복사 — REQ-INV-03-02~04 / INV-01, 02, MOD-INV-02 — `specs/05-2-purchase-list.md` — PR #12
+- [x] 5-3 필터·검색·페이지 — REQ-INV-03-05 / INV-02 — `specs/05-3-filter-search-page.md` — PR #12
 
 ## 6. 손익
 
-- [ ] 6-1 일별 입력 (매출·지출 줄 안 입력, 삭제, 날짜 이동, 날짜 고르기) — REQ-SAL-01-01~05 / FIN-04, 07, MOD-FIN-04, CMP-02
-- [ ] 6-2 고정비 (줄 안 추가·수정, 삭제, 자동 지출 계산) — REQ-SAL-02-06~09 / FIN-05, 06, 08, MOD-FIN-03
-- [ ] 6-3 월별 손익 (달력, 표·엑셀, 지출 내역, 비율 비교, 달 고르기) — REQ-SAL-02-01~05 / FIN-01~03, CMP-03
+- [x] 6-1 일별 입력 (매출·지출 줄 안 입력, 삭제, 날짜 이동, 날짜 고르기) — REQ-SAL-01-01~05 / FIN-04, 07, MOD-FIN-04, CMP-02 — `specs/06-1-finance-day.md` — PR #14
+- [x] 6-2 고정비 (줄 안 추가·수정, 삭제, 자동 지출 계산) — REQ-SAL-02-06~09 / FIN-05, 06, 08, MOD-FIN-03 — `specs/06-2-fixed-costs.md` — PR #14
+- [x] 6-3 월별 손익 (달력, 표·엑셀, 지출 내역, 비율 비교, 달 고르기) — REQ-SAL-02-01~05 / FIN-01~03, CMP-03 — `specs/06-3-finance-month.md` — PR #14
 
 ## 7. 일정·홈
 
-- [ ] 7-1 일정 추가·수정·삭제·완료, 반복 — REQ-CAL-01-01~05 / CAL-01, 02, MOD-CAL-01~03
-- [ ] 7-2 홈 요약 — REQ-HOM-01-01 / HOM-01
+- [~] 7-1 일정 추가·수정·삭제·완료, 반복 — REQ-CAL-01-01~05 / CAL-01, 02, MOD-CAL-01~03 — `specs/07-1-schedules.md` — `feat/7-calendar-home`
+- [~] 7-2 홈 요약 — REQ-HOM-01-01 / HOM-01 — `specs/07-2-home.md` — `feat/7-calendar-home`
 
 ## 보류
 

@@ -24,7 +24,7 @@ REST API 50개. 매장 안의 요청은 모두 `/api/stores/:storeId/...` 아래
 | POST | /api/stores | 매장 추가 {name, category?} | REQ-STO-01-02 | MOD-STO-01 |
 | PATCH | /api/stores/:storeId | 이름 바꾸기 {name, category?} | REQ-STO-01-03 | MOD-STO-03 |
 | DELETE | /api/stores/:storeId | 매장과 아래 데이터 삭제 | REQ-STO-01-04 | MOD-STO-02 |
-| GET | …/home?date= | 홈 요약 한 번에 | REQ-HOM-01-01 | HOM-01 |
+| GET | …/home | 홈 요약 한 번에, 서버 오늘(Asia/Seoul) 기준 `{ date, thisMonth, months(6), today, purchase, todayWorkers, upcoming(3) }` | REQ-HOM-01-01 | HOM-01 |
 
 ### 스케줄·특이사항
 
@@ -60,28 +60,29 @@ REST API 50개. 매장 안의 요청은 모두 `/api/stores/:storeId/...` 아래
 
 | 메서드 | 경로 | 하는 일 | 요구사항 | 화면 |
 | --- | --- | --- | --- | --- |
-| GET | …/finance/days/:date | 그날 매출 줄, 기타 지출 줄, 요약(고정비·인건비 포함) | REQ-SAL-01-01 | FIN-04 |
+| GET | …/finance/days/:date | `{ date, sales, expenses, summary: { salesTotal, expenseTotal, net } }`. 줄은 만든 순서. 요약 지출은 기타 지출 + 그날 고정비 + 그날 인건비, `expenseParts: { other, fixedCost, labor }` | REQ-SAL-01-01 | FIN-04 |
 | POST | …/sales | {saleDate, channelName, amount} | REQ-SAL-01-02 | FIN-04 |
-| PATCH | …/sales/:id | {channelName?, amount?, version} | REQ-SAL-01-02 | FIN-07 |
+| PATCH | …/sales/:id | {channelName, amount, version} (날짜는 안 바뀜) | REQ-SAL-01-02 | FIN-07 |
 | DELETE | …/sales/:id | 매출 줄 삭제 | REQ-SAL-01-04 | MOD-FIN-04 |
 | POST | …/expenses | {expenseDate, name, amount} | REQ-SAL-01-03 | FIN-04 |
-| PATCH | …/expenses/:id | {name?, amount?, version} | REQ-SAL-01-03 | FIN-07 |
+| PATCH | …/expenses/:id | {name, amount, version} (날짜는 안 바뀜) | REQ-SAL-01-03 | FIN-07 |
 | DELETE | …/expenses/:id | 지출 줄 삭제 | REQ-SAL-01-04 | MOD-FIN-04 |
-| GET | …/finance/months/:month | 날마다 순수익, 주 합계, 비율과 지난달 비교 | REQ-SAL-02-01, 04 | FIN-01, FIN-02 |
-| GET | …/finance/months/:month/expenses | 직접 입력 지출 목록, 합계 두 줄 | REQ-SAL-02-03 | FIN-03 |
-| GET | …/finance/months/:month/export | 엑셀(.xlsx) 내려받기 | REQ-SAL-02-02 | FIN-02 |
-| GET | …/fixed-costs | 고정비 목록 + 이번 달 인건비 줄 | REQ-SAL-02-09 | FIN-05 |
-| POST | …/fixed-costs | {name, amount, cycle, dueDay?, startOn} | REQ-SAL-02-06 | FIN-08 |
-| PATCH | …/fixed-costs/:id | {…, version} | REQ-SAL-02-07 | FIN-05 |
+| GET | …/finance/overview | 이번 달(1일~오늘) 매출·지출·순수익, 채널 비율, 매출 대비 고정비·인건비·기타·순수익 비율, 지난달 비교 | REQ-SAL-02-04 | FIN-01 |
+| GET | …/finance/months/:month | `{ month, channels, days, weeks, total }` 값 있는 날·주 소계·합계 (오늘 이후 제외). `:month` 는 2000-01~2099-12, 밖이면 400 | REQ-SAL-02-01, 02 | FIN-01, FIN-02 |
+| GET | …/finance/months/:month/expenses | 직접 입력 지출 목록(최근부터), `otherTotal`, `fixedCostTotal`, `laborTotal`, `expenseTotal` | REQ-SAL-02-03 | FIN-03 |
+| GET | …/finance/months/:month/export | CSV(UTF-8 BOM) 내려받기, 표와 같은 줄. =·+·-·@ 로 시작하는 글자 칸은 앞에 ' | REQ-SAL-02-02 | FIN-02 |
+| GET | …/fixed-costs | 끝나지 않은 고정비 목록, 만든 순서 (인건비 줄은 화면 고정 문구) | REQ-SAL-02-09 | FIN-05 |
+| POST | …/fixed-costs | {name, amount, cycle, dueDay} (startOn = 오늘) | REQ-SAL-02-06 | FIN-08 |
+| PATCH | …/fixed-costs/:id | {name, amount, cycle, dueDay, version}. 오늘 만든 줄이면 그대로 수정, 아니면 옛 줄 endOn = 어제 + 새 줄(startOn 오늘) | REQ-SAL-02-07 | FIN-05 |
 | DELETE | …/fixed-costs/:id | endOn = 오늘 | REQ-SAL-02-08 | MOD-FIN-03 |
 
 ### 일정
 
 | 메서드 | 경로 | 하는 일 | 요구사항 | 화면 |
 | --- | --- | --- | --- | --- |
-| GET | …/schedules?from=&to= | 기간 안 회차 목록(반복 펼친 것), 완료 여부 | REQ-CAL-01-02 | CAL-01 |
+| GET | …/schedules | 일정마다 오늘 이후 첫 회차, 오늘·이번 주·이후 묶음, 개수 `{ counts, today, thisWeek, later, hasAny }` | REQ-CAL-01-02 | CAL-01 |
 | POST | …/schedules | {title, startDate, repeat} | REQ-CAL-01-01 | MOD-CAL-01 |
-| PATCH | …/schedules/:id | {title?, startDate?, repeat?, version} | REQ-CAL-01-04 | MOD-CAL-02 |
+| PATCH | …/schedules/:id | {title, startDate, repeat, version} (모든 회차에 적용) | REQ-CAL-01-04 | MOD-CAL-02 |
 | DELETE | …/schedules/:id | 일정 삭제 (반복이면 전부) | REQ-CAL-01-05 | MOD-CAL-03 |
 | PUT | …/schedules/:id/done/:date | 그 회차 완료 | REQ-CAL-01-03 | CAL-01 |
 | DELETE | …/schedules/:id/done/:date | 완료 취소 | REQ-CAL-01-03 | CAL-01 |
