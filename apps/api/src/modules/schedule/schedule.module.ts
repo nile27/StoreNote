@@ -8,5 +8,6 @@ import { ScheduleService } from './schedule.service.js';
   imports: [AuthModule, WorkChangesModule],
   controllers: [ScheduleController],
   providers: [ScheduleService],
+  exports: [ScheduleService],
 })
 export class ScheduleModule {}

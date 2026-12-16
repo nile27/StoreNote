@@ -4,18 +4,11 @@ import { PrismaService } from '../../common/prisma.service.js';
 import { todayInSeoul } from '../../common/today.js';
 import { calculateLabor } from '../payroll/labor.js';
 import { fixedCostOn } from './fixed-cost-on.js';
-import { buildMonth, buildOverview, monthEnd, monthParts, type MonthInput } from './month.js';
+import { buildMonth, buildOverview, monthEnd, monthParts, shiftMonth, type MonthInput } from './month.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const toDate = (iso: string) => new Date(`${iso}T00:00:00Z`);
 const toIso = (d: Date) => d.toISOString().slice(0, 10);
-
-// "YYYY-MM" 에 delta 달을 더함
-function shiftMonth(month: string, delta: number): string {
-  const [y, m] = month.split('-').map(Number);
-  const t = new Date(Date.UTC(y, m - 1 + delta, 1));
-  return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}`;
-}
 
 type Loaded = {
   input: MonthInput;
@@ -41,6 +34,18 @@ export class FinanceMonthService {
       lastMonth: await this.overviewOf(storeId, lastKey, today),
       lastMonthLabel: `${Number(lastKey.slice(5))}월`,
     };
+  }
+
+  // 한 달 합계 (번 돈·쓴 돈·순수익). 홈 요약의 6개월 막대용, 오늘 이후 제외 규칙은 month 와 같음
+  // today 를 안 주면 서버 오늘 (홈은 같은 날짜를 넘겨 일관성 유지)
+  async monthTotal(
+    storeId: string,
+    month: string,
+    todayIso: string = toIso(todayInSeoul()),
+  ): Promise<{ net: number; salesTotal: number; expenseTotal: number }> {
+    const today = todayIso;
+    const { total } = buildMonth((await this.load(storeId, month, today)).input, today);
+    return { net: total.net, salesTotal: total.salesTotal, expenseTotal: total.expenseTotal };
   }
 
   async expenses(storeId: string, month: string): Promise<MonthExpenses> {

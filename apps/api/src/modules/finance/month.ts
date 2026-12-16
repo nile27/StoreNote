@@ -27,6 +27,13 @@ export function ratio(part: number, sales: number): number | null {
 }
 
 // 그 달 말일 "YYYY-MM-DD" (범위 계산은 이 한 곳)
+// "YYYY-MM" 에 delta 달을 더함
+export function shiftMonth(month: string, delta: number): string {
+  const [y, m] = month.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1 + delta, 1));
+  return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}`;
+}
+
 export function monthEnd(month: string): string {
   const [y, m] = month.split('-').map(Number);
   return `${month}-${pad(new Date(Date.UTC(y, m, 0)).getUTCDate())}`;

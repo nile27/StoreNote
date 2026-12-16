@@ -8,6 +8,8 @@ import { WorkChangesModule } from './modules/work-changes/work-changes.module.js
 import { ScheduleModule } from './modules/schedule/schedule.module.js';
 import { ItemsModule } from './modules/inventory/items.module.js';
 import { FinanceModule } from './modules/finance/finance.module.js';
+import { SchedulesModule } from './modules/schedules/schedules.module.js';
+import { HomeModule } from './modules/home/home.module.js';
 import { HealthController } from './modules/health/health.controller.js';
 
 @Module({
@@ -21,6 +23,8 @@ import { HealthController } from './modules/health/health.controller.js';
     ScheduleModule,
     ItemsModule,
     FinanceModule,
+    SchedulesModule,
+    HomeModule,
   ],
   controllers: [HealthController],
 })

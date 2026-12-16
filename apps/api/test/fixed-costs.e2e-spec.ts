@@ -318,7 +318,20 @@ describe('고정비 API (e2e)', () => {
 
   // 성공 기준 11
   describe('11. DELETE (endOn 기록)', () => {
-    it('11: 204, GET 에서 빠짐, DB 행 남고 endOn = 오늘', async () => {
+    it('11: 어제 이전에 만든 줄 삭제: 204, GET 에서 빠짐, DB 행 남고 endOn = 오늘', async () => {
+      const a = await mk(storeA, '월세');
+      const b = await mk(storeA, '발주');
+      await makePast(a.id);
+
+      await del(storeA, a.id).expect(204);
+
+      expect((await list(storeA)).map((r) => r.id)).toEqual([b.id]);
+      const saved = await prisma.fixedCost.findUnique({ where: { id: a.id } });
+      expect(saved).not.toBeNull();
+      expect(iso(saved?.endOn)).toBe(today);
+    });
+
+    it('11: 오늘 만든 줄(startOn = 오늘) 삭제: 204, GET 에서 빠짐, DB 행 남고 endOn = 어제', async () => {
       const a = await mk(storeA, '월세');
       const b = await mk(storeA, '발주');
 
@@ -327,7 +340,45 @@ describe('고정비 API (e2e)', () => {
       expect((await list(storeA)).map((r) => r.id)).toEqual([b.id]);
       const saved = await prisma.fixedCost.findUnique({ where: { id: a.id } });
       expect(saved).not.toBeNull();
-      expect(iso(saved?.endOn)).toBe(today);
+      expect(iso(saved?.endOn)).toBe(yesterday);
+      expect(iso(saved?.startOn)).toBe(today);
+    });
+
+    it('11: 오늘 만든 매일 고정비 1,000 삭제 → 오늘 finance days 지출·월 손익·홈 오늘 순수익에 안 잡힘', async () => {
+      const c = (await post(storeA, { name: '잘못 넣음', amount: 1000, cycle: 'DAILY', dueDay: null }).expect(201)).body as Row;
+      const dayOf = async () =>
+        (await http().get(`/api/stores/${storeA}/finance/days/${today}`).set('Cookie', cookieA).expect(200)).body as {
+          summary: { expenseTotal: number; net: number };
+        };
+      const overviewOf = async () =>
+        (await http().get(`/api/stores/${storeA}/finance/overview`).set('Cookie', cookieA).expect(200)).body as {
+          thisMonth: { expenseTotal: number };
+        };
+      expect((await dayOf()).summary.expenseTotal).toBe(1000);
+      expect((await overviewOf()).thisMonth.expenseTotal).toBe(1000);
+
+      await del(storeA, c.id).expect(204);
+
+      expect((await dayOf()).summary).toMatchObject({ expenseTotal: 0, net: 0 });
+      expect((await overviewOf()).thisMonth.expenseTotal).toBe(0);
+      const home = (await http().get(`/api/stores/${storeA}/home`).set('Cookie', cookieA).expect(200)).body as {
+        today: { net: number };
+        thisMonth: { expenseTotal: number };
+      };
+      expect(home.today.net).toBe(0);
+      expect(home.thisMonth.expenseTotal).toBe(0);
+    });
+
+    it('11: 어제 이전에 만든 매일 고정비 1,000 삭제 → 오늘 지출 1,000 은 남음, 내일부터 0', async () => {
+      const c = (await post(storeA, { name: '오래된', amount: 1000, cycle: 'DAILY', dueDay: null }).expect(201)).body as Row;
+      await makePast(c.id);
+
+      await del(storeA, c.id).expect(204);
+
+      const day = (await http().get(`/api/stores/${storeA}/finance/days/${today}`).set('Cookie', cookieA).expect(200)).body as {
+        summary: { expenseTotal: number };
+      };
+      expect(day.summary.expenseTotal).toBe(1000);
     });
 
     it('11: 다시 DELETE·PATCH 404, endOn 그대로', async () => {

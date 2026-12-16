@@ -10,8 +10,8 @@ const refreshStaff = (queryClient: QueryClient, storeId: string) =>
   ])
 
 // 직원 목록 ['stores', storeId, 'staff']
-export function useStaff(storeId: string) {
-  return useQuery({ queryKey: ['stores', storeId, 'staff'], queryFn: () => getStaff(storeId) })
+export function useStaff(storeId: string, enabled = true) {
+  return useQuery({ queryKey: ['stores', storeId, 'staff'], queryFn: () => getStaff(storeId), enabled })
 }
 
 export function useCreateStaff(storeId: string) {

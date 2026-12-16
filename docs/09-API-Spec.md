@@ -24,7 +24,7 @@ REST API 50개. 매장 안의 요청은 모두 `/api/stores/:storeId/...` 아래
 | POST | /api/stores | 매장 추가 {name, category?} | REQ-STO-01-02 | MOD-STO-01 |
 | PATCH | /api/stores/:storeId | 이름 바꾸기 {name, category?} | REQ-STO-01-03 | MOD-STO-03 |
 | DELETE | /api/stores/:storeId | 매장과 아래 데이터 삭제 | REQ-STO-01-04 | MOD-STO-02 |
-| GET | …/home?date= | 홈 요약 한 번에 | REQ-HOM-01-01 | HOM-01 |
+| GET | …/home | 홈 요약 한 번에, 서버 오늘(Asia/Seoul) 기준 `{ date, thisMonth, months(6), today, purchase, todayWorkers, upcoming(3) }` | REQ-HOM-01-01 | HOM-01 |
 
 ### 스케줄·특이사항
 
@@ -80,9 +80,9 @@ REST API 50개. 매장 안의 요청은 모두 `/api/stores/:storeId/...` 아래
 
 | 메서드 | 경로 | 하는 일 | 요구사항 | 화면 |
 | --- | --- | --- | --- | --- |
-| GET | …/schedules?from=&to= | 기간 안 회차 목록(반복 펼친 것), 완료 여부 | REQ-CAL-01-02 | CAL-01 |
+| GET | …/schedules | 일정마다 오늘 이후 첫 회차, 오늘·이번 주·이후 묶음, 개수 `{ counts, today, thisWeek, later, hasAny }` | REQ-CAL-01-02 | CAL-01 |
 | POST | …/schedules | {title, startDate, repeat} | REQ-CAL-01-01 | MOD-CAL-01 |
-| PATCH | …/schedules/:id | {title?, startDate?, repeat?, version} | REQ-CAL-01-04 | MOD-CAL-02 |
+| PATCH | …/schedules/:id | {title, startDate, repeat, version} (모든 회차에 적용) | REQ-CAL-01-04 | MOD-CAL-02 |
 | DELETE | …/schedules/:id | 일정 삭제 (반복이면 전부) | REQ-CAL-01-05 | MOD-CAL-03 |
 | PUT | …/schedules/:id/done/:date | 그 회차 완료 | REQ-CAL-01-03 | CAL-01 |
 | DELETE | …/schedules/:id/done/:date | 완료 취소 | REQ-CAL-01-03 | CAL-01 |

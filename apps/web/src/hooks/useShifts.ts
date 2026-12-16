@@ -8,8 +8,12 @@ export function useShifts(storeId: string) {
 }
 
 // 주간 요약 ['stores', storeId, 'shifts', 'summary']
-export function useWeeklySummary(storeId: string) {
-  return useQuery({ queryKey: ['stores', storeId, 'shifts', 'summary'], queryFn: () => getWeeklySummary(storeId) })
+export function useWeeklySummary(storeId: string, enabled = true) {
+  return useQuery({
+    queryKey: ['stores', storeId, 'shifts', 'summary'],
+    queryFn: () => getWeeklySummary(storeId),
+    enabled,
+  })
 }
 
 // 성공 시 근무 목록과 오늘 근무 수(['stores']) 갱신

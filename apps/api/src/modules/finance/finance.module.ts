@@ -11,5 +11,6 @@ import { FinanceService } from './finance.service.js';
   imports: [AuthModule],
   controllers: [FinanceController, FixedCostsController, FinanceMonthController],
   providers: [FinanceService, FixedCostsService, FinanceMonthService],
+  exports: [FinanceService, FinanceMonthService],
 })
 export class FinanceModule {}
