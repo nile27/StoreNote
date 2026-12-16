@@ -68,9 +68,9 @@ REST API 50개. 매장 안의 요청은 모두 `/api/stores/:storeId/...` 아래
 | PATCH | …/expenses/:id | {name, amount, version} (날짜는 안 바뀜) | REQ-SAL-01-03 | FIN-07 |
 | DELETE | …/expenses/:id | 지출 줄 삭제 | REQ-SAL-01-04 | MOD-FIN-04 |
 | GET | …/finance/overview | 이번 달(1일~오늘) 매출·지출·순수익, 채널 비율, 매출 대비 고정비·인건비·기타·순수익 비율, 지난달 비교 | REQ-SAL-02-04 | FIN-01 |
-| GET | …/finance/months/:month | `{ month, channels, days, weeks, total }` 값 있는 날·주 소계·합계 (오늘 이후 제외) | REQ-SAL-02-01, 02 | FIN-01, FIN-02 |
+| GET | …/finance/months/:month | `{ month, channels, days, weeks, total }` 값 있는 날·주 소계·합계 (오늘 이후 제외). `:month` 는 2000-01~2099-12, 밖이면 400 | REQ-SAL-02-01, 02 | FIN-01, FIN-02 |
 | GET | …/finance/months/:month/expenses | 직접 입력 지출 목록(최근부터), `otherTotal`, `fixedCostTotal`, `laborTotal`, `expenseTotal` | REQ-SAL-02-03 | FIN-03 |
-| GET | …/finance/months/:month/export | CSV(UTF-8 BOM) 내려받기, 표와 같은 줄 | REQ-SAL-02-02 | FIN-02 |
+| GET | …/finance/months/:month/export | CSV(UTF-8 BOM) 내려받기, 표와 같은 줄. =·+·-·@ 로 시작하는 글자 칸은 앞에 ' | REQ-SAL-02-02 | FIN-02 |
 | GET | …/fixed-costs | 끝나지 않은 고정비 목록, 만든 순서 (인건비 줄은 화면 고정 문구) | REQ-SAL-02-09 | FIN-05 |
 | POST | …/fixed-costs | {name, amount, cycle, dueDay} (startOn = 오늘) | REQ-SAL-02-06 | FIN-08 |
 | PATCH | …/fixed-costs/:id | {name, amount, cycle, dueDay, version}. 오늘 만든 줄이면 그대로 수정, 아니면 옛 줄 endOn = 어제 + 새 줄(startOn 오늘) | REQ-SAL-02-07 | FIN-05 |
