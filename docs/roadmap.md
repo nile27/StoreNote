@@ -46,7 +46,7 @@
 ## 7. 일정·홈
 
 - [~] 7-1 일정 추가·수정·삭제·완료, 반복 — REQ-CAL-01-01~05 / CAL-01, 02, MOD-CAL-01~03 — `specs/07-1-schedules.md` — `feat/7-calendar-home`
-- [ ] 7-2 홈 요약 — REQ-HOM-01-01 / HOM-01 — `specs/07-2-home.md`
+- [~] 7-2 홈 요약 — REQ-HOM-01-01 / HOM-01 — `specs/07-2-home.md` — `feat/7-calendar-home`
 
 ## 보류
 
