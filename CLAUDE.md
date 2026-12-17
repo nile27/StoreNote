@@ -16,7 +16,7 @@ pnpm workspaces 모노레포. 루트에는 `docker-compose.yml`(PostgreSQL), `.e
 
 ## 기준 문서
 
-모든 기획·설계 문서는 `docs/` (00~11 번호 체계). 작업 전 `docs/README.md` 부터 읽기.
+모든 기획·설계 문서는 `docs/` (00~12 번호 체계). 작업 전 `docs/README.md` 부터 읽기.
 
 - `docs/03-Feature-Spec.md`: 기능 ID `REQ-…` (무엇을 만드는지, 단계)
 - `docs/04-Screen-Design.md` + `docs/screens/`: 화면 ID `AUTH-01`, `SCH-01`, `MOD-…` (버튼, 동작, 문구, 화면 이미지)
