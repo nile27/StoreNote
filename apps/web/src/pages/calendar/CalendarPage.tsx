@@ -9,7 +9,12 @@ import { ScheduleRow } from './ScheduleRow'
 const ERROR_MESSAGE = '잠시 후 다시 시도해 주세요.'
 const REPEAT_WORD = { WEEKLY: '매주', MONTHLY: '매월', YEARLY: '매년' } as const
 
-function CountCard({ label, count }: { label: string; count: number }) {
+interface CountCardProps {
+  label: string
+  count: number
+}
+
+function CountCard({ label, count }: CountCardProps) {
   return (
     <div className="flex-1 rounded-card border border-line bg-surface p-6">
       <p className="text-caption text-ink-tertiary">{label}</p>

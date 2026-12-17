@@ -21,7 +21,6 @@ describe('직원 API (e2e)', () => {
   let ownerA: string;
   let ownerB: string;
   let cookieA: string;
-  let cookieB: string;
   let storeA: string;
   let storeB: string;
 
@@ -50,7 +49,7 @@ describe('직원 API (e2e)', () => {
     prisma = app.get(PrismaService);
     await cleanup();
     ({ ownerId: ownerA, cookie: cookieA } = await createOwnerWithSession(UID_A));
-    ({ ownerId: ownerB, cookie: cookieB } = await createOwnerWithSession(UID_B));
+    ({ ownerId: ownerB } = await createOwnerWithSession(UID_B));
   });
 
   beforeEach(async () => {

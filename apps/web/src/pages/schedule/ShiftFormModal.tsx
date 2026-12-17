@@ -16,6 +16,14 @@ const pad = (n: number) => String(n).padStart(2, '0')
 const TIME_OPTIONS = Array.from({ length: 49 }, (_, i) => i * 30)
 const timeLabel = (minute: number) => `${pad(Math.floor(minute / 60))}:${pad(minute % 60)}`
 
+interface ShiftFormModalProps {
+  storeId: string
+  staff: StaffItem[]
+  shift?: ShiftItem
+  defaultStaffId?: string
+  onClose: () => void
+}
+
 // MOD-SCH-01 근무 추가 / MOD-SCH-06 근무 수정. shift 가 있으면 수정
 export function ShiftFormModal({
   storeId,
@@ -23,13 +31,7 @@ export function ShiftFormModal({
   shift,
   defaultStaffId,
   onClose,
-}: {
-  storeId: string
-  staff: StaffItem[]
-  shift?: ShiftItem
-  defaultStaffId?: string
-  onClose: () => void
-}) {
+}: ShiftFormModalProps) {
   const today = seoulToday()
   const [staffId, setStaffId] = useState(shift?.staffId ?? defaultStaffId ?? staff[0]?.id ?? '')
   const [weekdays, setWeekdays] = useState<number[]>(shift ? [shift.weekday] : [])

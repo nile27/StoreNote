@@ -1,7 +1,13 @@
 import { useEffect, useId, type ReactNode } from 'react'
 
+interface ModalProps {
+  title: string
+  onClose: () => void
+  children: ReactNode
+}
+
 // 공통 모달 틀. 회색 덮개 + 흰 카드, Esc·X 로 닫힘, role="dialog" + 제목 연결
-export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Modal({ title, onClose, children }: ModalProps) {
   const titleId = useId()
 
   useEffect(() => {

@@ -18,18 +18,20 @@ const REPEAT_OPTIONS: { value: RepeatRule; label: string }[] = [
   { value: 'YEARLY', label: '매년' },
 ]
 
+interface ScheduleFormModalProps {
+  storeId: string
+  item?: ScheduleItem
+  onDelete?: () => void
+  onClose: () => void
+}
+
 // MOD-CAL-01 일정 추가 / MOD-CAL-02 일정 수정. item 이 있으면 수정 (삭제 버튼 표시)
 export function ScheduleFormModal({
   storeId,
   item,
   onDelete,
   onClose,
-}: {
-  storeId: string
-  item?: ScheduleItem
-  onDelete?: () => void
-  onClose: () => void
-}) {
+}: ScheduleFormModalProps) {
   const today = seoulToday()
   const [title, setTitle] = useState(item?.title ?? '')
   const [startDate, setStartDate] = useState(item?.startDate ?? today)

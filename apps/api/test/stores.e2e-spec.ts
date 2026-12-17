@@ -20,7 +20,6 @@ describe('매장 API (e2e)', () => {
   let ownerA: string;
   let ownerB: string;
   let cookieA: string;
-  let cookieB: string;
 
   async function createOwnerWithSession(providerUserId: string) {
     const owner = await prisma.owner.create({
@@ -48,7 +47,7 @@ describe('매장 API (e2e)', () => {
     prisma = app.get(PrismaService);
     await cleanup();
     ({ ownerId: ownerA, cookie: cookieA } = await createOwnerWithSession(UID_A));
-    ({ ownerId: ownerB, cookie: cookieB } = await createOwnerWithSession(UID_B));
+    ({ ownerId: ownerB } = await createOwnerWithSession(UID_B));
   });
 
   beforeEach(async () => {

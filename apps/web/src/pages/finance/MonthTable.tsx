@@ -8,8 +8,13 @@ const head = 'px-3 py-3 text-caption font-bold text-ink-tertiary'
 const cell = 'px-3 py-4 text-right text-body text-ink'
 const net = (n: number) => `px-3 py-4 text-right text-body font-bold ${n < 0 ? 'text-danger-strong' : 'text-primary'}`
 
+interface MonthTableProps {
+  storeId: string
+  data: FinanceMonth
+}
+
 // FIN-02 표. 날짜 줄·주 소계·합계 모두 서버 값
-export function MonthTable({ storeId, data }: { storeId: string; data: FinanceMonth }) {
+export function MonthTable({ storeId, data }: MonthTableProps) {
   const navigate = useNavigate()
 
   return (

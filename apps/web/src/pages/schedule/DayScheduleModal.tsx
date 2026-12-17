@@ -9,8 +9,14 @@ import { formatSignedHours, formatTimeRanges } from './format'
 import { WorkChangeFormModal } from './WorkChangeFormModal'
 import { kindOf } from './note-kind'
 
+interface DayScheduleModalProps {
+  storeId: string
+  date: string
+  onClose: () => void
+}
+
 // MOD-SCH-08 하루 스케줄. 근무 줄, 결근 취소선, 특이사항 줄. 작성·수정은 MOD-SCH-04·07 을 그 위에 띄움
-export function DayScheduleModal({ storeId, date, onClose }: { storeId: string; date: string; onClose: () => void }) {
+export function DayScheduleModal({ storeId, date, onClose }: DayScheduleModalProps) {
   const dayQuery = useScheduleDay(storeId, date)
   const staffQuery = useStaff(storeId)
   const summaryQuery = useWeeklySummary(storeId)

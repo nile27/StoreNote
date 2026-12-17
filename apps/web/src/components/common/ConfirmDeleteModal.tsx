@@ -1,5 +1,14 @@
 import { Modal } from './Modal'
 
+interface ConfirmDeleteModalProps {
+  title: string
+  message: string
+  pending?: boolean
+  error?: string | null
+  onConfirm: () => void
+  onClose: () => void
+}
+
 // 공통 삭제 확인 모달 (매장, 재고, 고정비, 일별 항목, 일정)
 export function ConfirmDeleteModal({
   title,
@@ -8,14 +17,7 @@ export function ConfirmDeleteModal({
   error,
   onConfirm,
   onClose,
-}: {
-  title: string
-  message: string
-  pending?: boolean
-  error?: string | null
-  onConfirm: () => void
-  onClose: () => void
-}) {
+}: ConfirmDeleteModalProps) {
   return (
     <Modal title={title} onClose={onClose}>
       <p className="text-body text-ink-secondary">{message}</p>

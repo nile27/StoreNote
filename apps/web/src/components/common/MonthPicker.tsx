@@ -10,17 +10,19 @@ const MIN_YEAR = 2000
 const MAX_YEAR = 2099
 const arrow = 'flex h-9 w-9 items-center justify-center rounded-button border border-line bg-surface text-ink'
 
+interface MonthPickerProps {
+  value: string
+  onChange: (month: string) => void
+  disabled?: boolean
+}
+
 // CMP-03 공통 달 고르기. 제목 버튼을 누르면 연도 ‹ › 와 1~12월 칸이 펼쳐지고, 달을 누르면 바뀌고 닫힘
 // value·onChange 는 "YYYY-MM". 바깥 클릭·Esc 로 닫힘
 export function MonthPicker({
   value,
   onChange,
   disabled,
-}: {
-  value: string
-  onChange: (month: string) => void
-  disabled?: boolean
-}) {
+}: MonthPickerProps) {
   const [open, setOpen] = useState(false)
   const [year, setYear] = useState(Number(value.slice(0, 4)))
   const ref = useRef<HTMLDivElement>(null)

@@ -3,8 +3,14 @@ import type { ScheduleItem } from '@gagenote/shared'
 import { useSetScheduleDone } from '../../hooks/useSchedules'
 import { dateText, repeatText } from './format'
 
+interface ScheduleRowProps {
+  storeId: string
+  item: ScheduleItem
+  onEdit: () => void
+}
+
 // 일정 한 줄: 체크박스(회차 완료), 이름, 반복 글자, 날짜, 수정
-export function ScheduleRow({ storeId, item, onEdit }: { storeId: string; item: ScheduleItem; onEdit: () => void }) {
+export function ScheduleRow({ storeId, item, onEdit }: ScheduleRowProps) {
   const setDone = useSetScheduleDone(storeId, item.id)
   // 서버 응답 전까지 누른 상태를 바로 보여 줌 (표시용, 값은 서버가 확정)
   const [pendingDone, setPendingDone] = useState<boolean | null>(null)
