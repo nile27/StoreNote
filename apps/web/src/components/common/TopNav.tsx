@@ -4,16 +4,18 @@ import { Link, useNavigate } from 'react-router'
 import { logout } from '../../api/auth.api'
 import { StoreIcon } from './StoreIcon'
 
+interface TopNavProps {
+  logoTo?: string
+  children?: ReactNode
+  right?: ReactNode
+}
+
 // 상단 줄: 로고 + (매장 안이면 children) + 오른쪽 (right 없으면 로그아웃)
 export function TopNav({
   logoTo,
   children,
   right,
-}: {
-  logoTo?: string
-  children?: ReactNode
-  right?: ReactNode
-}) {
+}: TopNavProps) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const logoutMutation = useMutation({

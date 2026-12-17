@@ -24,6 +24,27 @@ function addDays(iso: string, delta: number): string {
 // 수정 중인 줄. id 는 줄 id, 새 줄은 'new'
 type Editing = { kind: LineKind; id: string | 'new' }
 
+interface FinanceDayViewProps {
+  storeId: string
+  date: string
+}
+
+interface SummaryProps {
+  data: FinanceDay
+}
+
+interface LineCardProps {
+  title: string
+  addLabel: string
+  kind: LineKind
+  rows: (LineRow & { name: string })[]
+  storeId: string
+  date: string
+  active: Editing | null
+  setEditing: (e: Editing) => void
+  close: () => void
+}
+
 // :date 가 실제 날짜가 아니면 오늘로
 export function FinanceDayPage() {
   const { storeId = '', date = '' } = useParams()
@@ -32,7 +53,7 @@ export function FinanceDayPage() {
 }
 
 // FIN-04 일별 입력. 합계·순수익은 서버 값만 표시
-function FinanceDayView({ storeId, date }: { storeId: string; date: string }) {
+function FinanceDayView({ storeId, date }: FinanceDayViewProps) {
   const navigate = useNavigate()
   const query = useFinanceDay(storeId, date)
   const [editing, setEditing] = useState<Editing | null>(null)
@@ -121,7 +142,7 @@ function FinanceDayView({ storeId, date }: { storeId: string; date: string }) {
   )
 }
 
-function Summary({ data }: { data: FinanceDay }) {
+function Summary({ data }: SummaryProps) {
   const { salesTotal, expenseTotal, net } = data.summary
   const label = 'text-caption text-ink-tertiary'
   const amount = 'mt-1 text-title font-bold'
@@ -154,17 +175,7 @@ function LineCard({
   active,
   setEditing,
   close,
-}: {
-  title: string
-  addLabel: string
-  kind: LineKind
-  rows: (LineRow & { name: string })[]
-  storeId: string
-  date: string
-  active: Editing | null
-  setEditing: (e: Editing) => void
-  close: () => void
-}) {
+}: LineCardProps) {
   const locked = active !== null
   const mine = active?.kind === kind ? active : null
   return (

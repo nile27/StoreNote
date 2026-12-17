@@ -35,6 +35,15 @@ const chevron = (d: string) => (
   </svg>
 )
 
+interface BodyProps {
+  view: View
+  storeId: string
+  today: string
+  month?: FinanceMonth
+  expenses?: MonthExpenses
+  failed: boolean
+}
+
 // FIN-01~03 월별 손익. 금액·비율·소계는 서버 값만 표시. 고른 달·보기는 URL 검색값
 export function MonthlyFinancePage() {
   const { storeId = '' } = useParams()
@@ -155,14 +164,7 @@ function Body({
   month,
   expenses,
   failed,
-}: {
-  view: View
-  storeId: string
-  today: string
-  month?: FinanceMonth
-  expenses?: MonthExpenses
-  failed: boolean
-}) {
+}: BodyProps) {
   if (failed) return <p className="text-body text-danger-strong">{ERROR_MESSAGE}</p>
   if (view === 'expenses') return expenses ? <MonthExpensesView storeId={storeId} data={expenses} /> : null
   if (!month) return null

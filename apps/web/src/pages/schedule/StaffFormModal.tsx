@@ -11,16 +11,18 @@ const inputClass = 'h-button w-full rounded-button border border-line-strong bg-
 // 숫자만 남기고 천 단위 쉼표 표시
 const formatWage = (digits: string) => (digits ? Number(digits).toLocaleString('ko-KR') : '')
 
+interface StaffFormModalProps {
+  storeId: string
+  staff?: StaffItem
+  onClose: () => void
+}
+
 // MOD-SCH-03 직원 추가 / MOD-SCH-05 직원 수정. staff 가 있으면 수정
 export function StaffFormModal({
   storeId,
   staff,
   onClose,
-}: {
-  storeId: string
-  staff?: StaffItem
-  onClose: () => void
-}) {
+}: StaffFormModalProps) {
   const [name, setName] = useState(staff?.name ?? '')
   const [wage, setWage] = useState(staff ? String(staff.hourlyWage) : '')
   const [error, setError] = useState<string | null>(null)

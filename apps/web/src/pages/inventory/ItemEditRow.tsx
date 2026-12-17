@@ -18,6 +18,19 @@ const stepButton =
 const toQty = (digits: string) => (digits === '' ? undefined : Number(digits))
 const onlyDigits = (v: string) => v.replace(/\D/g, '')
 
+interface ItemEditRowProps {
+  storeId: string
+  item?: ItemRow
+  listQuery: ItemQuery
+  onClose: () => void
+  // 새 줄 전용, 새 품목 저장 성공 시 (필터·검색·페이지 이동 후 줄 닫기)
+  onCreated?: () => void
+}
+
+interface StatusBadgeProps {
+  item: ItemRow
+}
+
 // INV-04 새 줄 / INV-01 수정 줄. item 이 있으면 수정. 상태·사용량은 저장된 서버 값 그대로
 export function ItemEditRow({
   storeId,
@@ -25,14 +38,7 @@ export function ItemEditRow({
   listQuery,
   onClose,
   onCreated,
-}: {
-  storeId: string
-  item?: ItemRow
-  listQuery: ItemQuery
-  onClose: () => void
-  // 새 줄 전용, 새 품목 저장 성공 시 (필터·검색·페이지 이동 후 줄 닫기)
-  onCreated?: () => void
-}) {
+}: ItemEditRowProps) {
   const [name, setName] = useState(item?.name ?? '')
   const [unit, setUnit] = useState(item?.unit ?? '')
   const [baseQty, setBaseQty] = useState(String(item?.baseQty ?? 0))
@@ -202,7 +208,7 @@ export function ItemEditRow({
 }
 
 // 상태 배지. 구매 필요 여부·사야 할 양은 서버 값
-export function StatusBadge({ item }: { item: ItemRow }) {
+export function StatusBadge({ item }: StatusBadgeProps) {
   return item.needsPurchase ? (
     <span className="rounded-button bg-danger-soft px-2 py-1 text-caption font-bold text-danger-strong">
       {`구매 필요 · ${item.needQty}${item.unit}`}

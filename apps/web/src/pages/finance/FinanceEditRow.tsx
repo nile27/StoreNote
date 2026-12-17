@@ -12,6 +12,14 @@ const KIND_LABEL: Record<LineKind, string> = { sale: '매출', expense: '지출'
 
 const onlyDigits = (v: string) => v.replace(/\D/g, '')
 
+interface FinanceEditRowProps {
+  storeId: string
+  kind: LineKind
+  date: string
+  row?: LineRow
+  onClose: () => void
+}
+
 // FIN-04 새 줄 / FIN-07 수정 줄. row 가 있으면 수정. 합계는 서버 값이라 여기서 계산 안 함
 export function FinanceEditRow({
   storeId,
@@ -19,13 +27,7 @@ export function FinanceEditRow({
   date,
   row,
   onClose,
-}: {
-  storeId: string
-  kind: LineKind
-  date: string
-  row?: LineRow
-  onClose: () => void
-}) {
+}: FinanceEditRowProps) {
   const savedName = row ? ('channelName' in row ? row.channelName : row.name) : ''
   const [name, setName] = useState(savedName)
   // 숫자만 보관, 표시는 천 단위 쉼표. 빈 값은 0

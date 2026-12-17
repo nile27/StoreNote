@@ -17,6 +17,16 @@ const VERSION_CONFLICT_MESSAGE = '다른 곳에서 먼저 바뀌었어요. 최�
 const STEP = 30
 const MAX_DELTA = 1440
 
+interface WorkChangeFormModalProps {
+  storeId: string
+  staff: StaffItem[]
+  summary: WeeklySummary
+  item?: WorkChangeItem
+  // 추가 모달의 날짜 기본값 (하루 스케줄에서 열 때 그날)
+  initialDate?: string
+  onClose: () => void
+}
+
 // MOD-SCH-04 추가·변경 근무 / MOD-SCH-07 수정. item 이 있으면 수정. 시간·금액 계산 없음 (± 값 조절만)
 export function WorkChangeFormModal({
   storeId,
@@ -25,15 +35,7 @@ export function WorkChangeFormModal({
   item,
   initialDate,
   onClose,
-}: {
-  storeId: string
-  staff: StaffItem[]
-  summary: WeeklySummary
-  item?: WorkChangeItem
-  // 추가 모달의 날짜 기본값 (하루 스케줄에서 열 때 그날)
-  initialDate?: string
-  onClose: () => void
-}) {
+}: WorkChangeFormModalProps) {
   const today = seoulToday()
   const [staffId, setStaffId] = useState(item?.staffId ?? staff[0]?.id ?? '')
   const [workDate, setWorkDate] = useState(item?.workDate ?? initialDate ?? today)

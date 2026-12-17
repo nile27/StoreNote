@@ -6,8 +6,13 @@ import { won } from './won'
 const head = 'px-3 py-3 text-left text-caption font-bold text-ink-tertiary'
 const cell = 'px-3 py-4 text-body text-ink'
 
+interface MonthExpensesViewProps {
+  storeId: string
+  data: MonthExpenses
+}
+
 // FIN-03 지출 내역. 합계는 서버 값. "수정" 은 그날 일별 입력으로 이동
-export function MonthExpensesView({ storeId, data }: { storeId: string; data: MonthExpenses }) {
+export function MonthExpensesView({ storeId, data }: MonthExpensesViewProps) {
   return (
     <>
       <table className="w-full border-collapse">

@@ -4,8 +4,12 @@ import { PurchaseListModal } from './PurchaseListModal'
 
 const MAX_CHIPS = 10
 
+interface PurchaseCardProps {
+  storeId: string
+}
+
 // INV-01 위쪽 구매 필요 카드. 0개면 숨김. 개수·이름은 서버 값
-export function PurchaseCard({ storeId }: { storeId: string }) {
+export function PurchaseCard({ storeId }: PurchaseCardProps) {
   const { data } = usePurchaseList(storeId)
   const [open, setOpen] = useState(false)
   if (!data || data.length === 0) return null
