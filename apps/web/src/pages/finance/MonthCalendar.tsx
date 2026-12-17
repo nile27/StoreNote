@@ -6,8 +6,14 @@ const num = (n: number) => n.toLocaleString('en-US')
 const DAY_MS = 24 * 60 * 60 * 1000
 const toIso = (t: number) => new Date(t).toISOString().slice(0, 10)
 
+interface MonthCalendarProps {
+  storeId: string
+  data: FinanceMonth
+  today: string
+}
+
 // FIN-01 달력. 칸의 금액·주 합계는 서버 값 그대로 표시
-export function MonthCalendar({ storeId, data, today }: { storeId: string; data: FinanceMonth; today: string }) {
+export function MonthCalendar({ storeId, data, today }: MonthCalendarProps) {
   const byDate = new Map<string, MonthDay>(data.days.map((d) => [d.date, d]))
   const monthKey = data.month
 

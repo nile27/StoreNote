@@ -16,6 +16,7 @@
 | 09 | [API 명세서](09-API-Spec.md) | 엔드포인트, 인증 흐름, 공통 규약 |
 | 10 | [에이전트 역할](10-Agent-Roles.md) | 관리자·서브에이전트 역할과 강제 장치 |
 | 11 | [컨벤션](11-Conventions.md) | 커밋, 브랜치, 폴더, 이름 |
+| 12 | [유저 플로우 테스트 순서](12-User-Flow-Test.md) | 1차 기능을 사용자 흐름대로 직접 확인하는 순서 |
 | - | [roadmap.md](roadmap.md) | 작업 목록과 진행 상태 (`/next` 가 사용) |
 | - | [decisions.md](decisions.md) | 관리자가 자율로 정한 것 |
 | - | [specs/](specs/) | 기능별 작업 명세 |

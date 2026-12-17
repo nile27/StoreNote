@@ -11,8 +11,18 @@ import { eulReul } from '../inventory/josa'
 const ERROR_MESSAGE = '잠시 후 다시 시도해 주세요.'
 const cell = 'px-3 py-3 align-middle'
 const field = 'h-11 rounded-button border bg-surface px-3 text-body text-ink'
+interface SelectBoxProps {
+  children: ReactNode
+}
+
+interface FixedCostEditRowProps {
+  storeId: string
+  row?: FixedCostRow
+  onClose: () => void
+}
+
 // 브라우저 기본 모양을 지우고 오른쪽에 chevron 을 겹침
-function SelectBox({ children }: { children: ReactNode }) {
+function SelectBox({ children }: SelectBoxProps) {
   return (
     <div className="relative inline-block">
       {children}
@@ -47,11 +57,7 @@ export function FixedCostEditRow({
   storeId,
   row,
   onClose,
-}: {
-  storeId: string
-  row?: FixedCostRow
-  onClose: () => void
-}) {
+}: FixedCostEditRowProps) {
   const [name, setName] = useState(row?.name ?? '')
   // 숫자만 보관, 표시는 천 단위 쉼표. 빈 값은 0
   const [digits, setDigits] = useState(row ? String(row.amount) : '')

@@ -151,6 +151,7 @@ StoreNote/
 - **함수:** 동사로 시작. 조회 `get`, 생성 `create`, 수정 `update`, 삭제 `delete`, 계산 `calc`. 예: `getStores`, `createItem`, `calcMonthlyFixedCost`
 - **불리언:** `is`, `has`, `can` 접두사. 예: `isEditing`, `hasUnsavedRow`, `canDelete`
 - **이벤트:** 컴포넌트 내부 처리 함수는 `handle…`, props 는 `on…`. 예: `onSave={handleSave}`
+- **props 타입:** 인라인 타입 대신 파일 상단(import·상수 다음)에 `interface <컴포넌트>Props` 로 선언. 예: `interface DatePickerProps { … }`, `function DatePicker({ value }: DatePickerProps)`. 다른 파일에서 쓸 때만 export
 - **날짜·시간 필드**
   - 날짜만: `…Date` (`saleDate`, `workDate`), 값은 `"YYYY-MM-DD"` 문자열
   - 시각: `…At` (`createdAt`, `hiddenAt`)

@@ -9,8 +9,13 @@ import { StoreFormModal } from './StoreFormModal'
 
 type ModalState = { kind: 'add' } | { kind: 'rename'; store: StoreSummary } | { kind: 'delete'; store: StoreSummary } | null
 
+interface DeleteStoreModalProps {
+  store: StoreSummary
+  onClose: () => void
+}
+
 // 삭제 확인 (MOD-STO-02)
-function DeleteStoreModal({ store, onClose }: { store: StoreSummary; onClose: () => void }) {
+function DeleteStoreModal({ store, onClose }: DeleteStoreModalProps) {
   const remove = useDeleteStore(store.id)
   const [error, setError] = useState<string | null>(null)
   return (

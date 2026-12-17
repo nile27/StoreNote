@@ -1,6 +1,6 @@
 # 가게노트 프론트엔드 아키텍처 (Frontend Architecture)
 
-- 위치: `apps/web` (React 19, Vite 8, TypeScript, React Router, Tailwind CSS 4, TanStack Query, zustand)
+- 위치: `apps/web` (React 19, Vite 8, TypeScript, React Router, Tailwind CSS 4, TanStack Query)
 - 화면 기준: [04-Screen-Design.md](04-Screen-Design.md), 캡처 [screens/](screens/)
 
 ## 0. 원칙
@@ -53,10 +53,10 @@ apps/web/src/
 | 종류 | 두는 곳 | 예 |
 |---|---|---|
 | 서버 값 | TanStack Query 캐시 | 로그인 사장님(`/api/me`), 매장 목록, 품목 |
-| 여러 화면이 함께 쓰는 화면 상태 | zustand (`hooks/use<Name>Store.ts`) | 열려 있는 모달, 선택한 직원 하이라이트 |
 | 한 화면 안 상태 | `useState` | 수정 중인 줄 `editingRowId`, 입력 값 |
 
-- 서버 값을 zustand 에 복사하지 않음
+- 서버 값을 화면 상태에 복사하지 않음
+- 여러 화면이 함께 쓰는 화면 전용 상태는 1차에 없음. 필요해지면 전역 상태 라이브러리 도입을 먼저 질문
 
 ## 3-2. 입력 검사
 

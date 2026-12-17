@@ -10,8 +10,20 @@ const num = (n: number) => n.toLocaleString('en-US')
 
 type Slice = { key: string; label: string; ratio: number | null; amount: number; color: string }
 
+interface BarProps {
+  slices: Slice[]
+}
+
+interface RowsProps {
+  slices: Slice[]
+}
+
+interface RatioCardsProps {
+  overview: FinanceOverview
+}
+
 // 막대: 음수 부분은 0 으로 두고 양수끼리 너비 나눔 (표시용)
-function Bar({ slices }: { slices: Slice[] }) {
+function Bar({ slices }: BarProps) {
   const positive = slices.map((s) => Math.max(0, s.amount))
   const total = positive.reduce((a, b) => a + b, 0)
   return (
@@ -24,7 +36,7 @@ function Bar({ slices }: { slices: Slice[] }) {
   )
 }
 
-function Rows({ slices }: { slices: Slice[] }) {
+function Rows({ slices }: RowsProps) {
   return (
     <div>
       {slices.map((s) => (
@@ -50,7 +62,7 @@ const compare = (label: string, items: [string, number | null][]) =>
   `${label} 한 달: ${items.map(([n, r]) => `${n} ${pct(r)}`).join(' · ')}`
 
 // FIN-01 매출 구성, 매출 100원은 어디로. 비율·금액은 서버 값
-export function RatioCards({ overview }: { overview: FinanceOverview }) {
+export function RatioCards({ overview }: RatioCardsProps) {
   const { thisMonth: t, lastMonth: l, lastMonthLabel } = overview
   const channelSlices: Slice[] = t.channels.map((c, i) => ({
     key: c.name,

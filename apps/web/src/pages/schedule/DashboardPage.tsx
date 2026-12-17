@@ -27,6 +27,35 @@ function formatWeekRange(first: string, last: string) {
 const changeColor = (minutes: number) =>
   minutes > 0 ? 'text-primary' : minutes < 0 ? 'text-danger-strong' : 'text-ink-tertiary'
 
+interface LaborCardProps {
+  title: string
+  value: string
+  note: string
+}
+
+interface WeekSectionProps {
+  data: ScheduleDashboard
+  onSelect: (date: string) => void
+}
+
+interface DayCardProps {
+  card: ScheduleWeekCard
+  isToday: boolean
+  onClick: () => void
+}
+
+interface PayrollSectionProps {
+  payroll: ScheduleDashboard['payroll']
+}
+
+interface StaffRowProps {
+  s: LaborStaffResult
+}
+
+interface TotalRowProps {
+  total: LaborTotal
+}
+
 // SCH-01 대시보드. 금액·시간·인원은 서버 값만 표시 (표시 형식만 바꿈)
 export function DashboardPage() {
   const { storeId = '' } = useParams()
@@ -54,7 +83,7 @@ export function DashboardPage() {
   )
 }
 
-function LaborCard({ title, value, note }: { title: string; value: string; note: string }) {
+function LaborCard({ title, value, note }: LaborCardProps) {
   return (
     <div className="rounded-card border border-line bg-surface p-6">
       <p className="text-caption text-ink-tertiary">{title}</p>
@@ -64,7 +93,7 @@ function LaborCard({ title, value, note }: { title: string; value: string; note:
   )
 }
 
-function WeekSection({ data, onSelect }: { data: ScheduleDashboard; onSelect: (date: string) => void }) {
+function WeekSection({ data, onSelect }: WeekSectionProps) {
   return (
     <section className="rounded-card border border-line bg-surface p-6">
       <div className="mb-4 flex items-center justify-between">
@@ -84,7 +113,7 @@ function WeekSection({ data, onSelect }: { data: ScheduleDashboard; onSelect: (d
   )
 }
 
-function DayCard({ card, isToday, onClick }: { card: ScheduleWeekCard; isToday: boolean; onClick: () => void }) {
+function DayCard({ card, isToday, onClick }: DayCardProps) {
   const { m, d } = parseIso(card.date)
   const [first] = card.staffNames
   const summary = card.workerCount === 0 ? '근무 없음' : card.workerCount === 1 ? first : `${first} 외 ${card.workerCount - 1}명`
@@ -110,7 +139,7 @@ function DayCard({ card, isToday, onClick }: { card: ScheduleWeekCard; isToday: 
   )
 }
 
-function PayrollSection({ payroll }: { payroll: ScheduleDashboard['payroll'] }) {
+function PayrollSection({ payroll }: PayrollSectionProps) {
   return (
     <section className="rounded-card border border-line bg-surface p-6">
       <div className="mb-4 flex items-center justify-between">
@@ -145,7 +174,7 @@ function PayrollSection({ payroll }: { payroll: ScheduleDashboard['payroll'] }) 
   )
 }
 
-function StaffRow({ s }: { s: LaborStaffResult }) {
+function StaffRow({ s }: StaffRowProps) {
   return (
     <tr className="border-b border-line">
       <td className="py-4 font-bold text-ink">{s.name}</td>
@@ -159,7 +188,7 @@ function StaffRow({ s }: { s: LaborStaffResult }) {
   )
 }
 
-function TotalRow({ total }: { total: LaborTotal }) {
+function TotalRow({ total }: TotalRowProps) {
   return (
     <tr>
       <td className="py-4 font-bold text-ink">합계</td>

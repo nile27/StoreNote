@@ -27,7 +27,14 @@ function baseText(iso: string): string {
   return `${m}월 ${d}일 ${WEEKDAY_LABELS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}요일 기준`
 }
 
-function CardHead({ title, badge, to, link }: { title: string; badge?: ReactNode; to: string; link: string }) {
+interface CardHeadProps {
+  title: string
+  badge?: ReactNode
+  to: string
+  link: string
+}
+
+function CardHead({ title, badge, to, link }: CardHeadProps) {
   return (
     <div className="mb-3 flex items-center justify-between">
       <div className="flex items-center gap-2">

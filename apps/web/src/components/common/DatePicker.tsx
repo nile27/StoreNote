@@ -3,6 +3,16 @@ import { formatKoreanDate, parseIso, toIso } from '../../lib/date'
 
 const HEADS = ['월', '화', '수', '목', '금', '토', '일']
 
+interface DatePickerProps {
+  label?: string
+  value: string
+  minDate?: string
+  today: string
+  onChange: (iso: string) => void
+  trigger?: { text: string; className: string }
+  disabled?: boolean
+}
+
 // CMP-02 공통 날짜 고르기. 칸 아래로 펼침, "선택" 으로 확정. minDate 앞 날짜는 비활성
 // 날짜 제목 모양(손익 일별 입력): label 없이 trigger 로 버튼 모양·글자를 바꾸고, 달력은 떠서 표시
 export function DatePicker({
@@ -13,15 +23,7 @@ export function DatePicker({
   onChange,
   trigger,
   disabled,
-}: {
-  label?: string
-  value: string
-  minDate?: string
-  today: string
-  onChange: (iso: string) => void
-  trigger?: { text: string; className: string }
-  disabled?: boolean
-}) {
+}: DatePickerProps) {
   const id = useId()
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState(value)

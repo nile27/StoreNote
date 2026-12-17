@@ -7,7 +7,11 @@ const outlineButton =
 const primaryButton =
   'inline-flex h-button items-center rounded-button bg-primary px-4 text-body font-bold text-surface'
 
-function FeatureIcon({ children }: { children: ReactNode }) {
+interface FeatureIconProps {
+  children: ReactNode
+}
+
+function FeatureIcon({ children }: FeatureIconProps) {
   return (
     <svg
       width="22"

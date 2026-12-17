@@ -9,6 +9,13 @@ import { StaffFormModal } from './StaffFormModal'
 
 const ERROR_MESSAGE = '잠시 후 다시 시도해 주세요.'
 
+interface StaffCardProps {
+  staff: StaffItem[]
+  summary: WeeklySummary
+  onAdd: () => void
+  onEdit: (s: StaffItem) => void
+}
+
 // SCH-02 정시 스케줄표, SCH-05 빈 상태. 시간·주급·합계는 서버 값만 표시
 export function WeeklySchedulePage() {
   const { storeId = '' } = useParams()
@@ -74,12 +81,7 @@ function StaffCard({
   summary,
   onAdd,
   onEdit,
-}: {
-  staff: StaffItem[]
-  summary: WeeklySummary
-  onAdd: () => void
-  onEdit: (s: StaffItem) => void
-}) {
+}: StaffCardProps) {
   return (
     <section className="rounded-card border border-line bg-surface p-6">
       <div className="mb-4 flex items-center justify-between">

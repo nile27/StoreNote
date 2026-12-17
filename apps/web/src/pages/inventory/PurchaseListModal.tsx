@@ -5,8 +5,13 @@ import { Modal } from '../../components/common/Modal'
 const head = 'px-2 py-3 text-caption font-bold text-ink-tertiary'
 const cell = 'px-2 py-3 text-body'
 
+interface PurchaseListModalProps {
+  items: PurchaseItem[]
+  onClose: () => void
+}
+
 // MOD-INV-02 구매 필요 전체 보기. 값은 서버 값, 복사 문자열만 조립
-export function PurchaseListModal({ items, onClose }: { items: PurchaseItem[]; onClose: () => void }) {
+export function PurchaseListModal({ items, onClose }: PurchaseListModalProps) {
   const [copied, setCopied] = useState(false)
   const [failed, setFailed] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)

@@ -18,16 +18,18 @@ const HOURS = Array.from({ length: 12 }, (_, i) => i + 10)
 const countClass = (n: number) =>
   n === 0 ? 'bg-surface' : n === 1 ? 'bg-primary-soft' : n === 2 ? 'bg-[#bcd7fb]' : 'bg-[#6aa5f5]'
 
+interface ShiftScheduleCardProps {
+  storeId: string
+  staff: StaffItem[]
+  summary: WeeklySummary
+}
+
 // SCH-02·03 정시 스케줄표 · 매주 반복 카드. 왼쪽 시간대 인원 표, 오른쪽 직원 목록
 export function ShiftScheduleCard({
   storeId,
   staff,
   summary,
-}: {
-  storeId: string
-  staff: StaffItem[]
-  summary: WeeklySummary
-}) {
+}: ShiftScheduleCardProps) {
   const { data: shifts = [] } = useShifts(storeId)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   // 추가는 shift 없음, 수정은 shift

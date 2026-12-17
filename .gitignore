@@ -15,3 +15,6 @@ coverage
 
 # 빌드 산출물
 *.tsbuildinfo
+
+# 개인 편집기 설정
+.vscode/

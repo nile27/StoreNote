@@ -6,8 +6,13 @@ import { useCreateStore, useUpdateStore } from '../../hooks/useStores'
 
 const inputClass = 'h-button w-full rounded-button border border-line-strong bg-surface px-4 text-body text-ink'
 
+interface StoreFormModalProps {
+  store?: StoreDetail
+  onClose: () => void
+}
+
 // MOD-STO-01 매장 추가 / MOD-STO-03 이름 바꾸기. store 가 있으면 수정
-export function StoreFormModal({ store, onClose }: { store?: StoreDetail; onClose: () => void }) {
+export function StoreFormModal({ store, onClose }: StoreFormModalProps) {
   const [name, setName] = useState(store?.name ?? '')
   const [category, setCategory] = useState(store?.category ?? '')
   const [error, setError] = useState<string | null>(null)

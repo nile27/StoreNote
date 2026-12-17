@@ -3,8 +3,13 @@ import type { ScheduleItem } from '@gagenote/shared'
 import { useSetScheduleDone } from '../../hooks/useSchedules'
 import { dateText } from '../calendar/format'
 
+interface HomeUpcomingRowProps {
+  storeId: string
+  item: ScheduleItem
+}
+
 // 홈 다가오는 일정 한 줄: 체크박스(회차 완료), 이름, 날짜
-export function HomeUpcomingRow({ storeId, item }: { storeId: string; item: ScheduleItem }) {
+export function HomeUpcomingRow({ storeId, item }: HomeUpcomingRowProps) {
   const setDone = useSetScheduleDone(storeId, item.id)
   // 서버 응답 전까지 누른 상태를 바로 보여 줌 (표시용, 값은 서버가 확정)
   const [pendingDone, setPendingDone] = useState<boolean | null>(null)

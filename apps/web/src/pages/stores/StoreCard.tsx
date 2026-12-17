@@ -3,16 +3,18 @@ import type { StoreSummary } from '@gagenote/shared'
 import { Link } from 'react-router'
 import { StoreIcon } from '../../components/common/StoreIcon'
 
+interface StoreCardProps {
+  store: StoreSummary
+  onRename: () => void
+  onDelete: () => void
+}
+
 // STO-01 매장 카드 + STO-03 점3개 메뉴. 숫자는 서버 값 그대로 표시
 export function StoreCard({
   store,
   onRename,
   onDelete,
-}: {
-  store: StoreSummary
-  onRename: () => void
-  onDelete: () => void
-}) {
+}: StoreCardProps) {
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
